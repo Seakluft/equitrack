@@ -67,6 +67,8 @@ const StatsView: React.FC<Props> = ({ seasonYear, dates }) => {
       byDiscipline: count((l) => l.discipline),
       costPerLesson: attendedThisSeason ? seasonCost / attendedThisSeason : null,
       attendance: absent + presentAll ? presentAll / (absent + presentAll) : null,
+      falls: present.reduce((sum, l) => sum + (l.falls ?? 0), 0),
+      cleanShare: present.length ? Math.round((present.filter((l) => !l.falls).length / present.length) * 100) : null,
       planned: plannedDates.length,
       pastPlanned,
     };
@@ -105,7 +107,7 @@ const StatsView: React.FC<Props> = ({ seasonYear, dates }) => {
         <div>
           <small>Rewind · saison {seasonLabel(seasonYear)}</small>
           <strong>Ma saison en selle</strong>
-          <span>Ton cheval de cœur, ta série record, tes podiums…</span>
+          <span>Ton cheval le plus monté, ta série record, tes podiums…</span>
         </div>
       </button>
       {rewind && <SeasonRewind seasonYear={seasonYear} onClose={() => setRewind(false)} />}
@@ -165,6 +167,14 @@ const StatsView: React.FC<Props> = ({ seasonYear, dates }) => {
           <div className="stat rise">
             <div className="stat-value">{stats.attendance === null ? '—' : `${Math.round(attendance)} %`}</div>
             <div className="stat-label">de présence</div>
+          </div>
+          <div className="stat rise">
+            <div className="stat-value">{stats.falls}</div>
+            <div className="stat-label">chute{stats.falls > 1 ? 's' : ''}</div>
+          </div>
+          <div className="stat rise">
+            <div className="stat-value">{stats.cleanShare === null ? '—' : `${stats.cleanShare} %`}</div>
+            <div className="stat-label">de séances sans chute</div>
           </div>
         </div>
       </div>

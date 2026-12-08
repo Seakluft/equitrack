@@ -898,3 +898,329 @@ select.input {
   color: var(--ink-2);
   white-space: pre-wrap;
 }
+
+/* ───────────── Falls ───────────── */
+
+.stepper {
+  display: grid;
+  grid-template-columns: 48px 1fr 48px;
+  align-items: center;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--paper-2);
+}
+
+.stepper button {
+  height: 40px;
+  border: none;
+  border-radius: 11px;
+  background: #fffdf8;
+  color: var(--leather);
+  display: grid;
+  place-items: center;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.15s;
+}
+
+.stepper button:active {
+  transform: scale(0.92);
+}
+
+.stepper button:disabled {
+  color: var(--line-2);
+  box-shadow: none;
+}
+
+.stepper span {
+  text-align: center;
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--muted);
+  animation: pop 0.3s var(--ease);
+}
+
+.stepper span.has-value {
+  color: var(--clay);
+}
+
+.tag-fall {
+  background: var(--clay-soft);
+  color: var(--clay);
+}
+
+/* ───────────── Calendar: list / month switch ───────────── */
+
+.view-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin: 12px 0 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--paper-2);
+}
+
+.view-switch button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px;
+  border: none;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--ink-2);
+  font-weight: 600;
+  font-size: 0.88rem;
+  transition: background 0.25s, color 0.25s;
+}
+
+.view-switch button.on {
+  background: var(--leather-grad);
+  color: #fbf1e3;
+  box-shadow: var(--shadow-leather);
+  outline: 1px dashed var(--stitch-on-dark);
+  outline-offset: -4px;
+}
+
+/* ───────────── Month (agenda) view ───────────── */
+
+.month-view {
+  margin-top: 14px;
+}
+
+.mv-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mv-head .icon-btn:disabled {
+  opacity: 0.35;
+}
+
+.mv-title {
+  flex: 1;
+  text-align: center;
+  animation: fade-in 0.35s var(--ease);
+}
+
+.mv-title h2 {
+  font-size: 1.45rem;
+  font-weight: 500;
+}
+
+.mv-title h2::first-letter {
+  text-transform: uppercase;
+}
+
+.mv-title span {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.mv-grid-wrap {
+  margin-top: 12px;
+  padding: 12px 10px 10px;
+  border-radius: 20px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  outline: 1px dashed var(--stitch-on-light);
+  outline-offset: -6px;
+  box-shadow: 0 14px 30px -26px rgba(41, 33, 20, 0.6);
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+.mv-week,
+.mv-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+
+.mv-week span {
+  padding-bottom: 6px;
+  text-align: center;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+
+.mv-grid {
+  gap: 3px;
+}
+
+.mv-grid.slide-right {
+  animation: mv-in-right 0.4s var(--ease);
+}
+
+.mv-grid.slide-left {
+  animation: mv-in-left 0.4s var(--ease);
+}
+
+@keyframes mv-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+@keyframes mv-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+
+.mv-day {
+  aspect-ratio: 1 / 1.08;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink);
+  transition: background 0.2s, border-color 0.2s, transform 0.15s;
+}
+
+.mv-day:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.mv-day.out {
+  opacity: 0.25;
+}
+
+.mv-day.holiday {
+  background: repeating-linear-gradient(135deg, rgba(176, 141, 87, 0.12) 0 4px, transparent 4px 8px);
+}
+
+.mv-day.today .mv-num {
+  background: var(--forest);
+  color: #f6efe2;
+}
+
+.mv-day.selected {
+  border-color: var(--leather);
+  background-color: var(--leather-soft);
+  box-shadow: 0 6px 14px -10px rgba(92, 49, 24, 0.8);
+}
+
+.mv-num {
+  min-width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-family: var(--display);
+  font-size: 1rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.mv-marks {
+  height: 11px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+/* Day markers */
+.mark {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.mark-present {
+  background: var(--leather-grad);
+  box-shadow: 0 0 0 1px var(--leather-dark);
+}
+
+.mark-absent {
+  background: var(--clay);
+  opacity: 0.75;
+}
+
+.mark-cancelled {
+  background: transparent;
+  border: 1.5px solid var(--line-2);
+  position: relative;
+}
+
+.mark-cancelled::after {
+  content: '';
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  top: 3px;
+  height: 1.5px;
+  background: var(--muted);
+  transform: rotate(-35deg);
+}
+
+.mark-upcoming {
+  border: 1.5px solid var(--brass);
+}
+
+.mark-todo {
+  border: 2px solid var(--cognac);
+}
+
+.mark-extra {
+  border-radius: 3px;
+}
+
+.mark-show {
+  color: var(--brass);
+}
+
+.mark-holiday {
+  display: inline-block;
+  width: 14px;
+  height: 10px;
+  border-radius: 3px;
+  background: repeating-linear-gradient(135deg, rgba(176, 141, 87, 0.35) 0 3px, transparent 3px 6px);
+}
+
+.mv-legend {
+  margin: 10px 4px 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.mv-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.mv-day-panel {
+  margin-top: 18px;
+  animation: fade-up 0.4s var(--ease);
+}
+
+.mv-day-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 4px 10px;
+}
+
+.mv-day-title h3 {
+  font-size: 1.2rem;
+  font-weight: 500;
+}
+
+.mv-day-title h3::first-letter {
+  text-transform: uppercase;
+}

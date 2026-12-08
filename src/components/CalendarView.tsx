@@ -1,18 +1,18 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { differenceInCalendarDays, format, isSameDay, parseISO, startOfDay } from 'date-fns';
+import { differenceInCalendarDays, format, parseISO, startOfDay } from 'date-fns';
 import { fr } from 'date-fns/locale';
-import { Check, CheckCheck, Plus, StickyNote, X } from 'lucide-react';
+import { CalendarRange, CheckCheck, List, Plus } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { useToast } from '../context/ToastContext';
 import type { Competition } from '../types';
-import { getDiscipline } from '../disciplines';
-import { lessonStatus, STATUS_LABEL } from '../utils/lessonStatus';
 import { haptic } from '../utils/haptics';
 import LessonSheet from './LessonSheet';
 import ExtraLessonSheet from './ExtraLessonSheet';
 import CompetitionSheet from './CompetitionSheet';
 import CompetitionRow from './CompetitionRow';
 import HorseAvatar from './HorseAvatar';
+import LessonRow from './LessonRow';
+import MonthView from './MonthView';
 import Art from './Art';
 
 /** Fired by the bottom bar when "Calendrier" is tapped again: scroll back to the next lesson. */
@@ -42,7 +42,16 @@ const CalendarView: React.FC<Props> = ({ dates, range }) => {
   const toast = useToast();
   const [open, setOpen] = useState<Date | null>(null);
   const [openCompetition, setOpenCompetition] = useState<Competition | null>(null);
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState<string | null>(null); // date to start from, '' for today
+  // List or month (agenda) view, remembered between launches.
+  const [view, setView] = useState<'list' | 'month'>(() =>
+    localStorage.getItem('equitrack_calendar_view') === 'month' ? 'month' : 'list'
+  );
+  const chooseView = (v: 'list' | 'month') => {
+    setView(v);
+    localStorage.setItem('equitrack_calendar_view', v);
+    haptic();
+  };
   const today = startOfDay(new Date());
 
   const byDate = useMemo(() => new Map(lessons.map((l) => [l.date, l])), [lessons]);
@@ -103,7 +112,9 @@ const CalendarView: React.FC<Props> = ({ dates, range }) => {
     const before = snapshot();
     addLessons(todo.map((d) => draftLesson(key(d), true)));
     haptic('success');
-    toast(`${todo.length} séance${todo.length > 1 ? 's' : ''} validée${todo.length > 1 ? 's' : ''}`, () => restore(before));
+    toast(`${todo.length} séance${todo.length > 1 ? 's' : ''} validée${todo.length > 1 ? 's' : ''}`, () =>
+      restore(before)
+    );
   };
 
   return (
@@ -145,12 +156,44 @@ const CalendarView: React.FC<Props> = ({ dates, range }) => {
           </div>
         )}
 
-        <button className="add-extra fade-up" onClick={() => setAdding(true)}>
-          <Plus size={18} /> Séance hors planning
-          <small>stage, rattrapage, balade…</small>
-        </button>
+        <div className="view-switch" role="tablist" aria-label="Affichage du calendrier">
+          <button
+            role="tab"
+            aria-selected={view === 'list'}
+            className={view === 'list' ? 'on' : ''}
+            onClick={() => chooseView('list')}
+          >
+            <List size={16} /> Liste
+          </button>
+          <button
+            role="tab"
+            aria-selected={view === 'month'}
+            className={view === 'month' ? 'on' : ''}
+            onClick={() => chooseView('month')}
+          >
+            <CalendarRange size={16} /> Mois
+          </button>
+        </div>
 
-        {!entries.length && (
+        {view === 'month' && (
+          <MonthView
+            dates={dates}
+            range={range}
+            onOpenLesson={(d) => setOpen(d)}
+            onOpenCompetition={(c) => setOpenCompetition(c)}
+            onQuickMark={quickMark}
+            onAdd={(date) => setAdding(date)}
+          />
+        )}
+
+        {view === 'list' && (
+          <button className="add-extra fade-up" onClick={() => setAdding('')}>
+            <Plus size={18} /> Séance hors planning
+            <small>stage, rattrapage, balade…</small>
+          </button>
+        )}
+
+        {view === 'list' && !entries.length && (
           <div className="empty">
             <Art name="empty" className="empty-art" />
             <h3>Aucun cours cette saison</h3>
@@ -158,133 +201,60 @@ const CalendarView: React.FC<Props> = ({ dates, range }) => {
           </div>
         )}
 
-        {months.map(([monthKey, items]) => {
-          const monthLessons = items.filter((e) => e.kind === 'lesson');
-          const done = monthLessons.filter((e) => byDate.get(key(e.date))?.isPresent).length;
-          const counted = monthLessons.filter((e) => !byDate.get(key(e.date))?.cancelled).length;
-          const shows = items.length - monthLessons.length;
-          return (
-            <section className="month" key={monthKey} ref={monthKey === nextMonth ? nextMonthRef : undefined}>
-              <div className="month-head">
-                <h2>{format(items[0].date, 'MMMM yyyy', { locale: fr })}</h2>
-                <span>
-                  {done}/{counted} cours{shows ? ` · ${shows} concours` : ''}
-                </span>
-              </div>
-              <div className="lessons">
-                {items.map((entry, i) => {
-                  if (entry.kind === 'competition') {
-                    const c = entry.competition;
+        {view === 'list' &&
+          months.map(([monthKey, items]) => {
+            const monthLessons = items.filter((e) => e.kind === 'lesson');
+            const done = monthLessons.filter((e) => byDate.get(key(e.date))?.isPresent).length;
+            const counted = monthLessons.filter((e) => !byDate.get(key(e.date))?.cancelled).length;
+            const shows = items.length - monthLessons.length;
+            return (
+              <section className="month" key={monthKey} ref={monthKey === nextMonth ? nextMonthRef : undefined}>
+                <div className="month-head">
+                  <h2>{format(items[0].date, 'MMMM yyyy', { locale: fr })}</h2>
+                  <span>
+                    {done}/{counted} cours{shows ? ` · ${shows} concours` : ''}
+                  </span>
+                </div>
+                <div className="lessons">
+                  {items.map((entry, i) => {
+                    if (entry.kind === 'competition') {
+                      const c = entry.competition;
+                      return (
+                        <CompetitionRow
+                          key={`c-${c.id}`}
+                          c={c}
+                          past={c.date < key(today)}
+                          index={i}
+                          tagged
+                          onOpen={() => setOpenCompetition(c)}
+                        />
+                      );
+                    }
+                    const d = entry.date;
                     return (
-                      <CompetitionRow
-                        key={`c-${c.id}`}
-                        c={c}
-                        past={c.date < key(today)}
+                      <LessonRow
+                        key={d.toISOString()}
+                        date={d}
+                        lesson={byDate.get(key(d))}
                         index={i}
-                        tagged
-                        onOpen={() => setOpenCompetition(c)}
+                        onOpen={() => setOpen(d)}
+                        onQuickMark={(present) => quickMark(d, present)}
                       />
                     );
-                  }
-                  const d = entry.date;
-                  const lesson = byDate.get(key(d));
-                  const status = lessonStatus(d, lesson, today);
-                  const horse = horses.find((h) => h.id === lesson?.horseId);
-                  const discipline = lesson?.discipline ? getDiscipline(lesson.discipline) : undefined;
-                  return (
-                    <div
-                      key={d.toISOString()}
-                      role="button"
-                      tabIndex={0}
-                      className={`lesson is-${status} ${isSameDay(d, today) ? 'is-today' : ''} ${lesson?.extra ? 'is-extra' : ''}`}
-                      style={{ '--i': Math.min(i, 6) } as React.CSSProperties}
-                      onClick={() => setOpen(d)}
-                      onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && setOpen(d)}
-                    >
-                      <div className="lesson-date">
-                        <small>{format(d, 'EEE', { locale: fr }).replace('.', '')}</small>
-                        <strong>{format(d, 'd')}</strong>
-                      </div>
-                      <div className="lesson-body">
-                        <div className="lesson-title">
-                          {status === 'cancelled' ? (
-                            'Cours annulé par le club'
-                          ) : discipline ? (
-                            discipline.label
-                          ) : (
-                            <span style={{ textTransform: 'capitalize' }}>{format(d, 'EEEE', { locale: fr })}</span>
-                          )}
-                        </div>
-                        <div className="lesson-meta">
-                          {lesson?.extra && <span className="tag">{lesson.extra}</span>}
-                          {horse ? (
-                            <>
-                              <HorseAvatar horse={horse} size={18} />
-                              <span>{horse.name}</span>
-                            </>
-                          ) : (
-                            <span>
-                              {lesson
-                                ? status === 'cancelled'
-                                  ? 'Ne compte pas comme une absence'
-                                  : 'Sans cheval'
-                                : status === 'upcoming'
-                                  ? 'Cours prévu'
-                                  : 'Étiez-vous là ?'}
-                            </span>
-                          )}
-                          {lesson && status !== 'cancelled' && (
-                            <>
-                              <span className="dot" />
-                              <span>{lesson.duration} min</span>
-                            </>
-                          )}
-                          {lesson?.notes && <StickyNote size={13} aria-label="Avec notes" />}
-                        </div>
-                      </div>
-                      {status === 'todo' ? (
-                        <div className="quick">
-                          <button
-                            className="quick-no"
-                            aria-label="Absent"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              quickMark(d, false);
-                            }}
-                          >
-                            <X size={17} strokeWidth={2.6} />
-                          </button>
-                          <button
-                            className="quick-yes"
-                            aria-label="Présent"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              quickMark(d, true);
-                            }}
-                          >
-                            <Check size={17} strokeWidth={2.8} />
-                          </button>
-                        </div>
-                      ) : (
-                        <span key={status} className={`status status-${status}`}>
-                          {STATUS_LABEL[status]}
-                        </span>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
-          );
-        })}
+                  })}
+                </div>
+              </section>
+            );
+          })}
       </div>
 
       {open && <LessonSheet date={open} onClose={() => setOpen(null)} />}
       {openCompetition && <CompetitionSheet competition={openCompetition} onClose={() => setOpenCompetition(null)} />}
-      {adding && (
+      {adding !== null && (
         <ExtraLessonSheet
           plannedDates={planned}
-          onClose={() => setAdding(false)}
+          initialDate={adding || undefined}
+          onClose={() => setAdding(null)}
           onCreated={(date) => setOpen(parseISO(date))}
         />
       )}

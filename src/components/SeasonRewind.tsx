@@ -97,7 +97,7 @@ const SeasonRewind: React.FC<{ seasonYear: number; onClose: () => void }> = ({ s
         tone: 'leather',
         body: (
           <>
-            <div className="rw-kicker">Ton cheval de cœur</div>
+            <div className="rw-kicker">Le cheval le plus monté</div>
             <div className="rw-horse">
               <HorseAvatar horse={r.horse.horse} size={168} />
             </div>
@@ -117,7 +117,7 @@ const SeasonRewind: React.FC<{ seasonYear: number; onClose: () => void }> = ({ s
         tone: 'forest',
         body: (
           <>
-            <div className="rw-kicker">Ta discipline signature</div>
+            <div className="rw-kicker">La discipline la plus pratiquée</div>
             <h2 className="rw-name">{r.discipline.info.label}</h2>
             <p className="rw-text">
               <strong>{r.discipline.count} séances</strong>
@@ -170,6 +170,30 @@ const SeasonRewind: React.FC<{ seasonYear: number; onClose: () => void }> = ({ s
         ),
       });
     }
+    list.push({
+      id: 'falls',
+      art: 'discipline-bases',
+      tone: 'forest',
+      body: r.falls ? (
+        <>
+          <div className="rw-kicker">Les chutes</div>
+          <Big value={r.falls} />
+          <div className="rw-label">chute{r.falls > 1 ? 's' : ''} cette saison</div>
+          <p className="rw-text">
+            Et à chaque fois, tu es remonté·e en selle. <strong>{r.cleanSessions} séances</strong> sans aucune chute.
+          </p>
+        </>
+      ) : (
+        <>
+          <div className="rw-kicker">Les chutes</div>
+          <Big value={0} />
+          <div className="rw-label">chute cette saison</div>
+          <p className="rw-text">
+            <strong>{r.cleanSessions} séances</strong> sans jamais quitter la selle. Bravo.
+          </p>
+        </>
+      ),
+    });
     list.push({
       id: 'fun',
       art: 'empty',
@@ -281,7 +305,7 @@ const SeasonRewind: React.FC<{ seasonYear: number; onClose: () => void }> = ({ s
               <div className="rw-card-horse">
                 <HorseAvatar horse={r.horse.horse} size={74} />
                 <div>
-                  <small>Cheval de cœur</small>
+                  <small>Cheval le plus monté</small>
                   <strong>{r.horse.horse?.name ?? '—'}</strong>
                 </div>
               </div>
@@ -306,7 +330,7 @@ const SeasonRewind: React.FC<{ seasonYear: number; onClose: () => void }> = ({ s
             </div>
             {r.discipline && (
               <div className="rw-card-foot">
-                Discipline signature · <strong>{r.discipline.info.label}</strong>
+                Discipline la plus pratiquée · <strong>{r.discipline.info.label}</strong>
               </div>
             )}
           </div>

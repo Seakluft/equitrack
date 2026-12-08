@@ -25,6 +25,8 @@ export interface Lesson {
   extra?: string;
   /** The club cancelled this lesson: it counts neither as attended nor as missed. */
   cancelled?: boolean;
+  /** Number of falls during the session. */
+  falls?: number;
 }
 
 export interface Settings {
@@ -56,5 +58,6 @@ export interface Competition {
   rank?: number; // placing, once the show is over
   entries?: number; // number of starters
   score?: string; // free result: "0 pt", "68,5 %", "Sans faute"…
+  falls?: number; // number of falls during the show
   notes?: string;
 }

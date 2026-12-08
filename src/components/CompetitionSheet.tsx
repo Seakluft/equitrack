@@ -10,6 +10,8 @@ import { LEVELS } from '../constants';
 import Sheet from './Sheet';
 import Art from './Art';
 import HorseAvatar from './HorseAvatar';
+import Stepper from './Stepper';
+import { fallsLabel } from '../utils/falls';
 
 interface Props {
   /** The competition to edit; a new one when omitted. */
@@ -185,6 +187,10 @@ const CompetitionSheet: React.FC<Props> = ({ competition, onClose }) => {
                     />
                   </label>
                 </div>
+                <span className="field-sub" style={{ marginTop: 12 }}>
+                  Chutes
+                </span>
+                <Stepper value={draft.falls ?? 0} onChange={(falls) => set({ falls: falls || undefined })} label={fallsLabel} />
                 <label style={{ display: 'block', marginTop: 12 }}>
                   <span className="field-sub">Score ou pénalités</span>
                   <input

@@ -17,6 +17,8 @@ export interface SeasonRewind {
   discipline?: { info: DisciplineInfo; count: number };
   disciplinesCount: number;
   streak: number; // longest run of lessons attended without missing one
+  falls: number; // falls in lessons and shows
+  cleanSessions: number; // lessons attended without a fall
   busiestMonth?: { label: string; count: number };
   shows: { count: number; podiums: number; best: number | null };
 }
@@ -81,6 +83,12 @@ export const computeRewind = (
     discipline: byDiscipline[0] ? { info: getDiscipline(byDiscipline[0][0]), count: byDiscipline[0][1] } : undefined,
     disciplinesCount: byDiscipline.length,
     streak,
+    falls:
+      present.reduce((s, l) => s + (l.falls ?? 0), 0) +
+      competitions
+        .filter((c) => c.date >= start && c.date <= end)
+        .reduce((s, c) => s + (c.falls ?? 0), 0),
+    cleanSessions: present.filter((l) => !l.falls).length,
     busiestMonth: byMonth[0]
       ? { label: format(parseISO(`${byMonth[0][0]}-01`), 'MMMM', { locale: fr }), count: byMonth[0][1] }
       : undefined,

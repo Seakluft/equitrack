@@ -7,6 +7,8 @@ import type { Lesson } from '../types';
 import { DISCIPLINES, DISCIPLINE_GROUPS, GROUP_ART, getDiscipline } from '../disciplines';
 import Art from './Art';
 import GroupThumb from './GroupThumb';
+import Stepper from './Stepper';
+import { fallsLabel } from '../utils/falls';
 import { useToast } from '../context/ToastContext';
 import { haptic } from '../utils/haptics';
 import { DURATIONS } from '../constants';
@@ -202,6 +204,15 @@ const LessonSheet: React.FC<Props> = ({ date, onClose }) => {
                   </button>
                 ))}
               </div>
+            </div>
+
+            <div className="sheet-section">
+              <span className="field-label">Chutes</span>
+              <Stepper
+                value={shown.falls ?? 0}
+                onChange={(falls) => update({ falls: falls || undefined })}
+                label={fallsLabel}
+              />
             </div>
 
             <div className="sheet-section">

@@ -9,15 +9,17 @@ import Sheet from './Sheet';
 interface Props {
   /** Dates (YYYY-MM-DD) of the regular lessons, so a session on one of them is not marked "extra". */
   plannedDates: Set<string>;
+  /** Date to start from (YYYY-MM-DD); today when omitted. */
+  initialDate?: string;
   onClose: () => void;
   /** Called with the new session's date, to open its lesson sheet. */
   onCreated: (date: string) => void;
 }
 
 /** Add a session outside the regular days: a course during the holidays, a make-up lesson, a ride… */
-const ExtraLessonSheet: React.FC<Props> = ({ plannedDates, onClose, onCreated }) => {
+const ExtraLessonSheet: React.FC<Props> = ({ plannedDates, initialDate, onClose, onCreated }) => {
   const { lessons, addLesson, draftLesson } = useApp();
-  const [date, setDate] = useState(format(new Date(), 'yyyy-MM-dd'));
+  const [date, setDate] = useState(initialDate ?? format(new Date(), 'yyyy-MM-dd'));
   const [kind, setKind] = useState(EXTRA_KINDS[0]);
   const existing = lessons.find((l) => l.date === date);
 
