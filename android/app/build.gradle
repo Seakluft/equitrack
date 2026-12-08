@@ -7,8 +7,9 @@ android {
         applicationId "com.equitrack.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        // CI passes the GitHub run number so each build installs over the previous one.
+        versionCode((System.getenv("VERSION_CODE") ?: "1") as int)
+        versionName "1.0." + (System.getenv("VERSION_CODE") ?: "0")
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,8 +17,22 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // Fixed key committed with the repo: every build (local or GitHub) has the same
+    // signature, so updates install over the app without losing its data.
+    signingConfigs {
+        equitrack {
+            storeFile file("equitrack.keystore")
+            storePassword "equitrack"
+            keyAlias "equitrack"
+            keyPassword "equitrack"
+        }
+    }
     buildTypes {
+        debug {
+            signingConfig signingConfigs.equitrack
+        }
         release {
+            signingConfig signingConfigs.equitrack
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

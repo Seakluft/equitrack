@@ -1,18 +1,44 @@
 # EquiTrack
 
-EquiTrack est une application de suivi des cours d'équitation, spécialement conçue pour les cavaliers montant le samedi.
+EquiTrack est une application de suivi des cours d'équitation.
 
 ## Fonctionnalités
 
-- **Calendrier du Samedi :** Affiche uniquement les samedis de la saison (Septembre à Juin).
-- **Synchronisation Vacances Scolaires (Zone B) :** Cache automatiquement les samedis de vacances, tout en conservant le premier samedi après la fin des cours.
-- **Suivi de Présence :** Marquez votre présence ou absence. Les séances d'absence sont grisées/barrées.
-- **Personnalisation :** Ajoutez vos chevaux et choisissez la discipline pratiquée.
+- **Jours de cours au choix :** Au premier lancement, choisissez vos jours de cours (par exemple mercredi et samedi). Le calendrier affiche ces jours sur la saison (septembre à juin).
+- **Vacances scolaires (zones A, B, C) :** Si vous n'avez pas cours pendant les vacances, indiquez votre zone : les jours de vacances sont masqués, en conservant le premier samedi des vacances. Sinon, tous les jours de cours de l'année sont affichés. Le calendrier est inclus dans l'application (aucune connexion nécessaire).
+- **Saison automatique :** La saison en cours (septembre à juin) est choisie selon la date du jour ; les flèches permettent de voir les saisons passées ou à venir.
+- **Sauvegarde :** Export et restauration des données dans un fichier JSON.
+- **Fiche de séance :** Présence ou absence, cheval, discipline, durée et notes, depuis une fiche qui s'ouvre en bas de l'écran.
+- **40 disciplines équestres :** Du travail sur le plat au polo en passant par le CSO, le TREC, la voltige ou l'équitation western, avec une recherche.
+- **Vos chevaux :** Nom et photo prise depuis la galerie du téléphone.
+- **Paliers :** Une célébration à 1, 5, 10, 25, 50, 100… séances.
+- **Illustrations :** Chaque famille de disciplines a son illustration dans la fiche de séance, et l'en-tête du calendrier suit les saisons.
 - **Statistiques Avancées :**
   - Nombre de séances par cheval et par discipline.
   - Estimation des calories brûlées.
   - Calcul du coût par séance basé sur la licence et le forfait.
 - **Docker Ready :** Lancez l'application en une commande.
+
+## Application Android (hors ligne)
+
+L'application fonctionne entièrement sans internet : les données restent sur le téléphone.
+
+À chaque push sur `master`, GitHub Actions construit l'APK et le publie dans la release
+**latest-apk** (onglet *Releases* du dépôt). Sur le téléphone, téléchargez `equitrack.apk`
+et ouvrez-le (autorisez l'installation depuis cette source si Android le demande).
+Les mises à jour s'installent par-dessus sans perdre les données.
+
+Pensez à faire **Exporter** de temps en temps : désinstaller l'application efface ses données.
+
+### Mettre à jour le calendrier des vacances
+
+Le calendrier inclus couvre jusqu'à l'été 2028. Pour l'actualiser :
+
+```bash
+python3 scripts/update-holidays.py
+```
+
+puis committez `src/data/holidays.json`.
 
 ## Installation avec Docker
 
@@ -41,6 +67,9 @@ npm run dev
 
 - React 19 + TypeScript
 - Vite
-- CSS Modules (Thème "Equestrian Classic")
-- API data.education.gouv.fr (Calendrier scolaire)
+- Thème « Sellerie » (CSS), polices Fraunces et Inter incluses dans l'application
+- Illustrations générées avec Gemini : originaux dans `art-src/`, versions WebP produites par `node scripts/process-images.mjs`
+- Icône et écran de démarrage Android : `node scripts/make-icons.mjs` puis `npx capacitor-assets generate --android`
+- Capacitor (application Android)
+- Calendrier scolaire de data.education.gouv.fr, inclus dans l'application
 - Lucide React (Icones)

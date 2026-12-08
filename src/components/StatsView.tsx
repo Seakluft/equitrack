@@ -1,104 +1,196 @@
-import React, { useState, useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
+import { format, startOfDay } from 'date-fns';
 import { useApp } from '../context/AppContext';
-import { INTENSITIES } from '../constants';
-import styles from './StatsView.module.css';
-import { isWithinInterval, parseISO, startOfYear, endOfYear } from 'date-fns';
+import { getDiscipline } from '../disciplines';
+import { seasonBounds, seasonLabel } from '../utils/dateUtils';
+import HorseAvatar from './HorseAvatar';
+import GroupThumb from './GroupThumb';
+import { useCountUp } from '../utils/useCountUp';
 
-const StatsView: React.FC = () => {
+interface Props {
+  seasonYear: number;
+  dates: Date[]; // lesson dates of the season shown in the calendar
+}
+
+const fmt = (n: number, digits = 0) =>
+  n.toLocaleString('fr-FR', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+
+const StatsView: React.FC<Props> = ({ seasonYear, dates }) => {
   const { lessons, horses, settings } = useApp();
-  const [filterHorse, setFilterHorse] = useState('');
-  const [filterDiscipline, setFilterDiscipline] = useState('');
-  const [timeRange, setTimeRange] = useState('year'); // 'all', 'year', 'month'
-
-  const filteredLessons = useMemo(() => {
-    return lessons.filter((l) => {
-      if (!l.isPresent) return false;
-      if (filterHorse && l.horseId !== filterHorse) return false;
-      if (filterDiscipline && l.discipline !== filterDiscipline) return false;
-      
-      if (timeRange === 'year') {
-        const now = new Date();
-        return isWithinInterval(parseISO(l.date), {
-          start: startOfYear(now),
-          end: endOfYear(now),
-        });
-      }
-      return true;
-    });
-  }, [lessons, filterHorse, filterDiscipline, timeRange]);
+  const [scope, setScope] = useState<'season' | 'all'>('season');
+  const [horseFilter, setHorseFilter] = useState('');
 
   const stats = useMemo(() => {
-    const totalSessions = filteredLessons.length;
-    const totalDuration = filteredLessons.reduce((acc, l) => acc + l.duration, 0);
-    const totalCalories = filteredLessons.reduce((acc, l) => {
-      const met = l.discipline ? INTENSITIES[l.discipline] : 3.0;
-      return acc + (l.duration * met * 60) / 60; // Simplified: met * duration * (60kg / 60)
-    }, 0);
+    const { start, end } = seasonBounds(seasonYear);
+    const inSeason = (date: string) => date >= start && date <= end;
+    const scoped = lessons.filter((l) => scope === 'all' || inSeason(l.date));
+    const present = scoped.filter((l) => l.isPresent && (!horseFilter || l.horseId === horseFilter));
+    const absent = scoped.filter((l) => !l.isPresent).length;
+    const presentAll = scoped.filter((l) => l.isPresent).length;
 
-    const horseCounts: Record<string, number> = {};
-    const disciplineCounts: Record<string, number> = {};
+    const minutes = present.reduce((sum, l) => sum + l.duration, 0);
+    // kcal = MET × weight (kg) × hours
+    const calories = present.reduce(
+      (sum, l) => sum + getDiscipline(l.discipline).met * settings.weight * (l.duration / 60),
+      0,
+    );
 
-    filteredLessons.forEach((l) => {
-      if (l.horseId) horseCounts[l.horseId] = (horseCounts[l.horseId] || 0) + 1;
-      if (l.discipline) disciplineCounts[l.discipline] = (disciplineCounts[l.discipline] || 0) + 1;
-    });
+    const count = (key: (l: (typeof present)[number]) => string | undefined) => {
+      const map = new Map<string, number>();
+      present.forEach((l) => {
+        const k = key(l);
+        if (k) map.set(k, (map.get(k) ?? 0) + 1);
+      });
+      return [...map.entries()].sort((a, b) => b[1] - a[1]);
+    };
 
-    const totalCost = settings.licensePrice + settings.forfaitPrice;
-    const attendedInTotal = lessons.filter(l => l.isPresent).length;
-    const costPerSession = attendedInTotal > 0 ? (totalCost / attendedInTotal).toFixed(2) : 0;
+    // Cost per lesson: season price spread over the lessons attended this season.
+    const attendedThisSeason = lessons.filter((l) => l.isPresent && inSeason(l.date)).length;
+    const seasonCost = settings.licensePrice + settings.forfaitPrice;
 
-    return { totalSessions, totalDuration, totalCalories, horseCounts, disciplineCounts, costPerSession };
-  }, [filteredLessons, lessons, settings]);
+    const today = format(startOfDay(new Date()), 'yyyy-MM-dd');
+    const pastPlanned = dates.filter((d) => format(d, 'yyyy-MM-dd') <= today).length;
+
+    return {
+      present: present.length,
+      absent,
+      minutes,
+      calories,
+      byHorse: count((l) => l.horseId),
+      byDiscipline: count((l) => l.discipline),
+      costPerLesson: attendedThisSeason ? seasonCost / attendedThisSeason : null,
+      attendance: absent + presentAll ? presentAll / (absent + presentAll) : null,
+      planned: dates.length,
+      pastPlanned,
+    };
+  }, [lessons, scope, horseFilter, seasonYear, dates, settings]);
+
+  const present = useCountUp(stats.present);
+  const hours = useCountUp(stats.minutes / 60);
+  const calories = useCountUp(stats.calories, 1100);
+  const cost = useCountUp(stats.costPerLesson ?? 0);
+  const attendance = useCountUp((stats.attendance ?? 0) * 100);
+
+  const maxHorse = stats.byHorse[0]?.[1] ?? 1;
+  const maxDiscipline = stats.byDiscipline[0]?.[1] ?? 1;
+  const progress = scope === 'season' && stats.planned ? Math.min(1, stats.present / stats.planned) : null;
 
   return (
-    <div className={styles.container}>
-      <h2>Statistiques</h2>
-      
-      <div className={styles.filters}>
-        <select value={filterHorse} onChange={(e) => setFilterHorse(e.target.value)}>
-          <option value="">Tous les chevaux</option>
-          {horses.map(h => <option key={h.id} value={h.id}>{h.name}</option>)}
-        </select>
-        
-        <select value={filterDiscipline} onChange={(e) => setFilterDiscipline(e.target.value)}>
-          <option value="">Toutes les disciplines</option>
-          {Object.keys(INTENSITIES).map(d => <option key={d} value={d}>{d}</option>)}
-        </select>
-
-        <select value={timeRange} onChange={(e) => setTimeRange(e.target.value)}>
-          <option value="all">Tout le temps</option>
-          <option value="year">Cette année</option>
-        </select>
-      </div>
-
-      <div className={styles.grid}>
-        <div className={styles.card}>
-          <h3>Séances</h3>
-          <p className={styles.value}>{stats.totalSessions}</p>
-        </div>
-        <div className={styles.card}>
-          <h3>Calories (est.)</h3>
-          <p className={styles.value}>{Math.round(stats.totalCalories)} kcal</p>
-        </div>
-        <div className={styles.card}>
-          <h3>Coût / séance</h3>
-          <p className={styles.value}>{stats.costPerSession} €</p>
-        </div>
-      </div>
-
-      <div className={styles.details}>
-        <div className={styles.list}>
-          <h4>Par cheval</h4>
-          {Object.entries(stats.horseCounts).map(([id, count]) => {
-            const horse = horses.find(h => h.id === id);
-            return <div key={id}>{horse?.name}: {count} fois</div>;
-          })}
-        </div>
-        <div className={styles.list}>
-          <h4>Par discipline</h4>
-          {Object.entries(stats.disciplineCounts).map(([d, count]) => (
-            <div key={d}>{d}: {count} fois</div>
+    <div className="content">
+      <div className="filters" style={{ marginTop: 0 }}>
+        <button className={`chip ${scope === 'season' ? 'on' : ''}`} onClick={() => setScope('season')}>
+          Saison {seasonLabel(seasonYear)}
+        </button>
+        <button className={`chip ${scope === 'all' ? 'on' : ''}`} onClick={() => setScope('all')}>
+          Tout
+        </button>
+        {horses.length > 1 &&
+          horses.map((h) => (
+            <button
+              key={h.id}
+              className={`chip ${horseFilter === h.id ? 'on' : ''}`}
+              onClick={() => setHorseFilter(horseFilter === h.id ? '' : h.id)}
+            >
+              {h.name}
+            </button>
           ))}
+      </div>
+
+      <div className="section">
+        <div className="stat-hero fade-up">
+          <div className="eyebrow">Séances montées</div>
+          <div className="stat-hero-value">
+            {Math.round(present)}
+            {progress !== null && <small>/ {stats.planned}</small>}
+          </div>
+          {progress !== null && (
+            <>
+              <div className="progress">
+                <div style={{ width: `${progress * 100}%` }} />
+              </div>
+              <div className="stat-hero-foot">
+                <span>{Math.round(progress * 100)} % de la saison</span>
+                <span>{stats.planned - stats.pastPlanned} cours à venir</span>
+              </div>
+            </>
+          )}
+        </div>
+
+        <div className="stat-grid">
+          <div className="stat rise">
+            <div className="stat-value">{fmt(hours, stats.minutes % 60 ? 1 : 0)} h</div>
+            <div className="stat-label">à cheval</div>
+          </div>
+          <div className="stat rise">
+            <div className="stat-value">{fmt(calories)}</div>
+            <div className="stat-label">kcal dépensées (est.)</div>
+          </div>
+          <div className="stat rise">
+            <div className="stat-value">{stats.costPerLesson === null ? '—' : `${fmt(cost, 2)} €`}</div>
+            <div className="stat-label">par séance cette saison</div>
+          </div>
+          <div className="stat rise">
+            <div className="stat-value">{stats.attendance === null ? '—' : `${Math.round(attendance)} %`}</div>
+            <div className="stat-label">de présence</div>
+          </div>
+        </div>
+      </div>
+
+      <div className="section">
+        <div className="section-label">Par cheval</div>
+        <div className="card">
+          {stats.byHorse.length ? (
+            <div className="bars">
+              {stats.byHorse.map(([id, n], i) => {
+                const horse = horses.find((h) => h.id === id);
+                return (
+                  <div className="bar-row" key={id} style={{ '--i': i } as React.CSSProperties}>
+                    <HorseAvatar horse={horse} size={36} />
+                    <div className="bar-main">
+                      <div className="bar-top">
+                        <span>{horse?.name ?? 'Cheval supprimé'}</span>
+                        <span>{n} séance{n > 1 ? 's' : ''}</span>
+                      </div>
+                      <div className="bar-track">
+                        <div className="bar-fill" style={{ width: `${(n / maxHorse) * 100}%` }} />
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <p className="hint" style={{ margin: 0 }}>Choisissez un cheval sur vos séances pour le voir ici.</p>
+          )}
+        </div>
+      </div>
+
+      <div className="section">
+        <div className="section-label">Par discipline</div>
+        <div className="card">
+          {stats.byDiscipline.length ? (
+            <div className="bars">
+              {stats.byDiscipline.map(([id, n], i) => {
+                const d = getDiscipline(id);
+                return (
+                  <div className="bar-row" key={id} style={{ '--i': i } as React.CSSProperties}>
+                    <GroupThumb group={d.group} size={36} />
+                    <div className="bar-main">
+                      <div className="bar-top">
+                        <span>{d.label}</span>
+                        <span>{n}</span>
+                      </div>
+                      <div className="bar-track">
+                        <div className="bar-fill alt" style={{ width: `${(n / maxDiscipline) * 100}%` }} />
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <p className="hint" style={{ margin: 0 }}>Aucune séance pour l'instant.</p>
+          )}
         </div>
       </div>
     </div>

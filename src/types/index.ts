@@ -1,10 +1,11 @@
 export interface Horse {
   id: string;
   name: string;
-  iconUrl?: string; // PNG path or data URI
+  iconUrl?: string; // data URI (photo chosen on the phone); default icon when empty
 }
 
-export type Discipline = 'Jumping' | 'Dressage' | 'Flatwork' | 'Trail' | 'Vaulting' | 'Other';
+/** A discipline id from src/disciplines.ts. */
+export type Discipline = string;
 
 export interface Lesson {
   id: string;
@@ -19,9 +20,11 @@ export interface Lesson {
 export interface Settings {
   licensePrice: number;
   forfaitPrice: number;
-  zone: string; // Default 'Zone B'
-  seasonStart: string; // ISO format (e.g., '2025-09-01')
-  seasonEnd: string; // ISO format (e.g., '2026-06-30')
+  zone: string; // 'Zone A' | 'Zone B' | 'Zone C', used when skipHolidays is true
+  lessonDays: number[]; // days of the week with a lesson, 0 = Sunday … 6 = Saturday
+  skipHolidays: boolean; // true: no lessons during school holidays of `zone`
+  configured: boolean; // false until the first-launch setup is done
+  weight: number; // rider weight in kg, for the calorie estimate
 }
 
 export interface Holiday {

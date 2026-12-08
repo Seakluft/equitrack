@@ -1,36 +1,42 @@
-import { addDays, eachDayOfInterval, format, isSaturday, isSameDay, startOfDay, parseISO } from 'date-fns';
+import { eachDayOfInterval, format, startOfDay, parseISO } from 'date-fns';
 import type { Holiday } from '../types';
 
-export const getSaturdays = (start: string, end: string): Date[] => {
+/** Every date between start and end that falls on one of `weekdays` (0 = Sunday … 6 = Saturday). */
+export const getLessonDates = (start: string, end: string, weekdays: number[]): Date[] => {
   const interval = { start: parseISO(start), end: parseISO(end) };
   return eachDayOfInterval(interval)
-    .filter((date) => isSaturday(date))
+    .filter((date) => weekdays.includes(date.getDay()))
     .map((date) => startOfDay(date));
 };
 
-export const isHolidaySaturday = (saturday: Date, holidays: Holiday[]): boolean => {
-  const sDay = startOfDay(saturday);
+/** Season starting in September of `startYear` and ending in June of the next year. */
+export const seasonBounds = (startYear: number) => ({
+  start: `${startYear}-09-01`,
+  end: `${startYear + 1}-06-30`,
+});
 
-  for (const holiday of holidays) {
-    const holidayStart = startOfDay(parseISO(holiday.start_date));
-    const holidayEnd = startOfDay(parseISO(holiday.end_date));
+/** From August on, the coming season is the current one. */
+export const currentSeasonYear = (today = new Date()): number =>
+  today.getMonth() >= 7 ? today.getFullYear() : today.getFullYear() - 1;
 
-    // If Saturday falls within the holiday interval
-    if (sDay >= holidayStart && sDay <= holidayEnd) {
-      // Standard rule: school holidays in France usually start on a Saturday AFTER classes.
-      // So the Saturday of the start_date is often the last day of class.
-      // However, the API often marks start_date as the Saturday morning.
-      // We will consider it a holiday ONLY if it's strictly AFTER the start_date 
-      // OR if the description doesn't imply it's the start day.
-      
-      // If it's the very first day of holidays (Saturday), it's usually the last lesson.
-      if (isSameDay(sDay, holidayStart)) {
-        return false; 
-      }
-      return true;
-    }
-  }
-  return false;
+export const seasonLabel = (startYear: number) => `${startYear}–${startYear + 1}`;
+
+/**
+ * Holiday dates are Paris local days (YYYY-MM-DD), so parsing gives local midnight.
+ * start_date is the first day off and end_date the day classes resume (or, for a one-day
+ * entry such as a bridge Friday, the same day as start_date).
+ * Holidays usually start on the Saturday after the last day of class: that Saturday still
+ * has its lesson, as in the original app.
+ */
+export const isHolidayDate = (date: Date, holidays: Holiday[]): boolean => {
+  const day = startOfDay(date).getTime();
+  return holidays.some((h) => {
+    const start = parseISO(h.start_date).getTime();
+    const end = parseISO(h.end_date).getTime();
+    const inside = start === end ? day === start : day >= start && day < end;
+    if (!inside) return false;
+    return !(day === start && parseISO(h.start_date).getDay() === 6);
+  });
 };
 
 export const formatID = (date: Date): string => format(date, 'yyyy-MM-dd');

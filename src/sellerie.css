@@ -1,0 +1,548 @@
+/*
+ * EquiTrack — "Sellerie" direction (loaded after theme.css).
+ * Cognac leather for actions and selections, saddle stitching (dashed inner outline)
+ * as the signature detail, rounded soft shapes, forest green kept for the header and
+ * for "present". Every stitch is an outline with a negative offset so it never moves layout.
+ */
+
+:root {
+  --leather: #7b4524;
+  --leather-2: #93572e;
+  --leather-dark: #5c3118;
+  --leather-soft: #f1e2d3;
+  --leather-grad: linear-gradient(165deg, #8d522b 0%, #7b4524 48%, #66381c 100%);
+  --stitch-on-dark: rgba(246, 236, 218, 0.5);
+  --stitch-on-light: #d3bfa0;
+  --radius: 16px;
+  --radius-sm: 12px;
+  --shadow-sm: 0 1px 2px rgba(41, 33, 20, 0.05);
+  --shadow-leather: 0 10px 22px -14px rgba(92, 49, 24, 0.75), inset 0 1px 0 rgba(255, 236, 210, 0.16);
+}
+
+/* ───────────── Stitching helpers ───────────── */
+
+.stitched,
+.next,
+.catchup,
+.lessons,
+.card,
+.stat-grid,
+.stat-hero,
+.sheet-section .discipline-current {
+  outline: 1px dashed var(--stitch-on-light);
+  outline-offset: -6px;
+}
+
+/* ───────────── Buttons ───────────── */
+
+.btn {
+  border-radius: 14px;
+  padding: 15px 20px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+
+.btn-primary {
+  background: var(--leather-grad);
+  color: #fbf1e3;
+  box-shadow: var(--shadow-leather);
+  outline: 1px dashed var(--stitch-on-dark);
+  outline-offset: -5px;
+}
+
+.btn-primary:active {
+  background: var(--leather-dark);
+}
+
+.btn-ghost {
+  background: #fffdf8;
+  border: 1px solid #cfb592;
+  color: var(--leather);
+}
+
+.btn-danger {
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--clay);
+}
+
+.icon-btn {
+  border-radius: 12px;
+  border-color: var(--line-2);
+  background: #fffdf8;
+}
+
+/* ───────────── Selections ───────────── */
+
+.chip {
+  border-radius: 11px;
+  padding: 9px 14px;
+  background: #fffdf8;
+  font-size: 0.86rem;
+  letter-spacing: 0;
+}
+
+.chip.on {
+  background: var(--leather-grad);
+  border-color: var(--leather);
+  color: #fbf1e3;
+  box-shadow: var(--shadow-leather);
+  outline: 1px dashed var(--stitch-on-dark);
+  outline-offset: -4px;
+}
+
+/* Days of the week: seven leather-ready tiles */
+.week {
+  gap: 6px;
+  border: none;
+  border-radius: 0;
+  overflow: visible;
+  background: transparent;
+}
+
+.week button {
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+  background: #fffdf8;
+  padding: 10px 0 9px;
+  transition: background 0.25s, color 0.25s, transform 0.15s;
+}
+
+.week button:first-child {
+  border-left: 1px solid var(--line-2);
+}
+
+.week button:active {
+  transform: scale(0.95);
+}
+
+.week button.on {
+  background: var(--leather-grad);
+  border-color: var(--leather);
+  color: #fbf1e3;
+  box-shadow: var(--shadow-leather);
+  outline: 1px dashed var(--stitch-on-dark);
+  outline-offset: -4px;
+}
+
+.week button.on small {
+  color: rgba(251, 241, 227, 0.75);
+}
+
+/* Durations and zones: a joined strip with a leather "slider" look */
+.strip {
+  padding: 4px;
+  gap: 4px;
+  border-radius: 14px;
+  background: var(--paper-2);
+  border: none;
+}
+
+.strip button {
+  border: none;
+  border-radius: 11px;
+  font-size: 0.86rem;
+  transition: background 0.25s, color 0.25s;
+}
+
+.strip button.on {
+  background: var(--leather-grad);
+  color: #fbf1e3;
+  box-shadow: var(--shadow-leather);
+  outline: 1px dashed var(--stitch-on-dark);
+  outline-offset: -4px;
+}
+
+/* Present / absent */
+.segmented {
+  padding: 4px;
+  gap: 4px;
+  border: none;
+  border-radius: 16px;
+  background: var(--paper-2);
+}
+
+.segmented button {
+  border-radius: 12px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+
+.segmented button + button {
+  border-left: none;
+}
+
+.segmented button.on-present {
+  background: linear-gradient(165deg, #2d6149, #1f4535);
+  color: #f6efe2;
+  box-shadow: 0 10px 22px -14px rgba(23, 53, 42, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  outline: 1px dashed rgba(230, 240, 232, 0.45);
+  outline-offset: -5px;
+}
+
+.segmented button.on-absent {
+  background: #fffdf8;
+  color: var(--clay);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Radio rows */
+.option.on strong {
+  color: var(--leather);
+}
+
+.option.on .radio {
+  border-color: var(--leather);
+}
+
+/* ───────────── Next lesson: a leather luggage tag ───────────── */
+
+.next {
+  background: var(--leather-grad);
+  border: 1px solid var(--leather-dark);
+  color: #fbf1e3;
+  border-radius: 20px;
+  padding: 16px 18px;
+  box-shadow: 0 20px 36px -22px rgba(92, 49, 24, 0.9), inset 0 1px 0 rgba(255, 236, 210, 0.18);
+  outline-color: var(--stitch-on-dark);
+}
+
+.next .eyebrow {
+  color: #e9cc98;
+}
+
+.next-text h3 {
+  color: #fff7ea;
+}
+
+.next-text p {
+  color: rgba(251, 241, 227, 0.72);
+}
+
+.next-badge {
+  border: none;
+  border-radius: 12px;
+  background: #fbf3e6;
+  box-shadow: 0 6px 14px -8px rgba(40, 20, 8, 0.6);
+}
+
+.next-badge small {
+  background: var(--forest);
+  color: #f6efe2;
+}
+
+.next-badge strong {
+  color: var(--leather-dark);
+}
+
+.next .avatar {
+  border-color: #fbf3e6;
+  box-shadow: 0 0 0 1px rgba(255, 236, 210, 0.35);
+}
+
+.sheen::after {
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 230, 190, 0.28) 50%, transparent 65%);
+}
+
+/* ───────────── Catch-up banner ───────────── */
+
+.catchup {
+  border-radius: 20px;
+  background: linear-gradient(135deg, #fbf3e6, var(--leather-soft));
+  border: 1px solid #e6cfb2;
+  box-shadow: none;
+  padding: 18px;
+}
+
+.catchup-text strong {
+  color: var(--leather);
+}
+
+/* ───────────── Calendar: one leather-bound page per month ───────────── */
+
+.lessons {
+  border-radius: 20px;
+  border-color: var(--line);
+  box-shadow: 0 14px 30px -26px rgba(41, 33, 20, 0.6);
+  padding: 4px 0;
+}
+
+.lesson {
+  padding: 12px 16px 12px 12px;
+  gap: 14px;
+  border-top-color: rgba(214, 200, 174, 0.55);
+}
+
+.lesson-date {
+  width: 50px;
+  height: 54px;
+  align-self: center;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--paper);
+}
+
+.lesson.is-present .lesson-date {
+  background: var(--leather-grad);
+  border-color: var(--leather-dark);
+  color: #fbf1e3;
+  box-shadow: var(--shadow-leather);
+  outline: 1px dashed var(--stitch-on-dark);
+  outline-offset: -4px;
+}
+
+.lesson.is-present .lesson-date small {
+  color: rgba(251, 241, 227, 0.75);
+}
+
+.lesson.is-absent .lesson-date {
+  background: transparent;
+  border-style: dashed;
+  color: var(--muted);
+}
+
+.lesson.is-today {
+  background: linear-gradient(90deg, rgba(242, 232, 211, 0.9), rgba(242, 232, 211, 0));
+  box-shadow: none;
+}
+
+.lesson.is-today .lesson-date {
+  border-color: var(--brass);
+  box-shadow: 0 0 0 3px rgba(176, 141, 87, 0.2);
+}
+
+.lesson-title {
+  font-size: 1rem;
+}
+
+/* Status: soft leather-edged pill */
+.status {
+  padding: 5px 10px 5px 9px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  background: #fffdf8;
+}
+
+.status-present {
+  color: var(--forest-2);
+  border-color: rgba(45, 97, 73, 0.35);
+  background: var(--forest-soft);
+}
+
+.status-absent {
+  border-color: rgba(169, 96, 79, 0.35);
+  background: var(--clay-soft);
+}
+
+.status-upcoming {
+  border-color: var(--line-2);
+}
+
+.status-todo {
+  border-color: rgba(164, 90, 42, 0.35);
+  background: var(--leather-soft);
+}
+
+/* Quick "were you there?" */
+.quick button {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+}
+
+.quick-no {
+  background: #fffdf8;
+  border-color: var(--line-2);
+}
+
+.quick-yes {
+  background: var(--leather-grad);
+  border-color: var(--leather-dark);
+  box-shadow: var(--shadow-leather);
+  outline: 1px dashed var(--stitch-on-dark);
+  outline-offset: -4px;
+}
+
+/* ───────────── Cards, stats, settings ───────────── */
+
+.card {
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 14px 30px -26px rgba(41, 33, 20, 0.6);
+}
+
+.stat-hero {
+  border-radius: 22px;
+  outline-color: rgba(230, 240, 232, 0.35);
+}
+
+.stat-grid {
+  border-radius: 20px;
+  box-shadow: 0 14px 30px -26px rgba(41, 33, 20, 0.6);
+}
+
+.stat-value {
+  color: var(--ink);
+}
+
+.bar-fill.alt {
+  background: var(--leather-grad);
+}
+
+.input {
+  border-radius: 12px;
+  background: #fffdf8;
+}
+
+.input:focus {
+  border-color: var(--leather-2);
+  box-shadow: 0 0 0 3px rgba(147, 87, 46, 0.15);
+}
+
+.discipline-current {
+  border-radius: 14px;
+  padding: 10px 14px 10px 10px;
+}
+
+.discipline-item.on {
+  color: var(--leather);
+}
+
+.discipline-item.on::after {
+  border-color: var(--leather);
+}
+
+.horse-pick button.on .avatar {
+  box-shadow: 0 0 0 2px var(--leather), 0 0 0 5px rgba(123, 69, 36, 0.18);
+}
+
+.horse-pick button.on {
+  color: var(--leather);
+}
+
+/* ───────────── Toast ───────────── */
+
+.toast {
+  border-radius: 16px;
+  background: rgba(70, 38, 18, 0.96);
+  outline: 1px dashed rgba(246, 236, 218, 0.35);
+  outline-offset: -5px;
+}
+
+.toast button {
+  border-radius: 10px;
+  background: rgba(233, 204, 152, 0.18);
+  color: #f0d6a6;
+}
+
+/* ───────────── Bottom bar: a floating leather-trimmed tab bar ───────────── */
+
+.nav {
+  --gutter: 6px;
+  left: 50%;
+  right: auto;
+  bottom: calc(var(--safe-bottom) + 12px);
+  transform: translateX(-50%);
+  width: min(420px, calc(100% - 28px));
+  height: 66px;
+  padding: 6px;
+  border: 1px solid rgba(214, 200, 174, 0.8);
+  border-radius: 22px;
+  background: rgba(255, 252, 246, 0.9);
+  box-shadow: 0 18px 40px -18px rgba(41, 33, 20, 0.45);
+}
+
+.nav button {
+  font-size: 0.68rem;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  font-weight: 600;
+}
+
+.nav button.active {
+  color: #fbf1e3;
+}
+
+.nav-pill {
+  top: 6px;
+  bottom: 6px;
+  height: auto;
+  width: calc((100% - 12px) / 3);
+  border-radius: 16px;
+  background: var(--leather-grad);
+  box-shadow: var(--shadow-leather);
+  outline: 1px dashed var(--stitch-on-dark);
+  outline-offset: -4px;
+}
+
+.nav-pill::after {
+  display: none;
+}
+
+.shell {
+  padding-bottom: calc(66px + var(--safe-bottom) + 36px);
+}
+
+.toast {
+  bottom: calc(var(--safe-bottom) + 66px + 26px);
+}
+
+/* ───────────── Sheet ───────────── */
+
+.sheet {
+  border-radius: 24px 24px 0 0;
+}
+
+.sheet-banner {
+  border-radius: 24px 24px 0 0;
+}
+
+.sheet-note {
+  margin: 18px 0 0;
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+/* Celebration count in leather tone */
+.celebration-count {
+  color: var(--leather);
+}
+
+/* Long discipline names wrap on two lines instead of being cut */
+.lesson-title {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  line-height: 1.25;
+}
+
+/* Setup steps: number in a small stitched leather medallion */
+.step {
+  align-items: center;
+}
+
+.step b {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--leather-grad);
+  color: #fbf1e3;
+  font-family: var(--display);
+  font-style: normal;
+  font-size: 0.95rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-leather);
+  outline: 1px dashed var(--stitch-on-dark);
+  outline-offset: -4px;
+}

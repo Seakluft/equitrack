@@ -1,0 +1,458 @@
+{
+ "Zone A": [
+  {
+   "description": "Vacances de la Toussaint",
+   "start_date": "2023-10-21",
+   "end_date": "2023-11-06"
+  },
+  {
+   "description": "Vacances de Noël",
+   "start_date": "2023-12-23",
+   "end_date": "2024-01-08"
+  },
+  {
+   "description": "Vacances d'Hiver",
+   "start_date": "2024-02-17",
+   "end_date": "2024-03-04"
+  },
+  {
+   "description": "Vacances de Printemps",
+   "start_date": "2024-04-13",
+   "end_date": "2024-04-29"
+  },
+  {
+   "description": "Pont de l'Ascension",
+   "start_date": "2024-05-09",
+   "end_date": "2024-05-13"
+  },
+  {
+   "description": "Vacances d'Été",
+   "start_date": "2024-07-06",
+   "end_date": "2024-09-02"
+  },
+  {
+   "description": "Vacances de la Toussaint",
+   "start_date": "2024-10-19",
+   "end_date": "2024-11-04"
+  },
+  {
+   "description": "Vacances de Noël",
+   "start_date": "2024-12-21",
+   "end_date": "2025-01-06"
+  },
+  {
+   "description": "Vacances d'Hiver",
+   "start_date": "2025-02-22",
+   "end_date": "2025-03-10"
+  },
+  {
+   "description": "Vacances de Printemps",
+   "start_date": "2025-04-19",
+   "end_date": "2025-05-05"
+  },
+  {
+   "description": "Pont de l'Ascension",
+   "start_date": "2025-05-29",
+   "end_date": "2025-06-02"
+  },
+  {
+   "description": "Vacances d'Été",
+   "start_date": "2025-07-05",
+   "end_date": "2025-09-01"
+  },
+  {
+   "description": "Vacances de la Toussaint",
+   "start_date": "2025-10-18",
+   "end_date": "2025-11-03"
+  },
+  {
+   "description": "Vacances de Noël",
+   "start_date": "2025-12-20",
+   "end_date": "2026-01-05"
+  },
+  {
+   "description": "Vacances d'Hiver",
+   "start_date": "2026-02-07",
+   "end_date": "2026-02-23"
+  },
+  {
+   "description": "Vacances de Printemps",
+   "start_date": "2026-04-04",
+   "end_date": "2026-04-20"
+  },
+  {
+   "description": "Pont de l'Ascension",
+   "start_date": "2026-05-14",
+   "end_date": "2026-05-18"
+  },
+  {
+   "description": "Vacances d'Été",
+   "start_date": "2026-07-04",
+   "end_date": "2026-09-01"
+  },
+  {
+   "description": "Vacances de la Toussaint",
+   "start_date": "2026-10-17",
+   "end_date": "2026-11-02"
+  },
+  {
+   "description": "Vacances de Noël",
+   "start_date": "2026-12-19",
+   "end_date": "2027-01-04"
+  },
+  {
+   "description": "Vacances d'Hiver",
+   "start_date": "2027-02-13",
+   "end_date": "2027-03-01"
+  },
+  {
+   "description": "Vacances de Printemps",
+   "start_date": "2027-04-10",
+   "end_date": "2027-04-26"
+  },
+  {
+   "description": "Pont de l'Ascension",
+   "start_date": "2027-05-07",
+   "end_date": "2027-05-07"
+  },
+  {
+   "description": "Vacances d'Été",
+   "start_date": "2027-07-03",
+   "end_date": "2027-09-02"
+  },
+  {
+   "description": "Vacances de la Toussaint",
+   "start_date": "2027-10-23",
+   "end_date": "2027-11-08"
+  },
+  {
+   "description": "Vacances de Noël",
+   "start_date": "2027-12-18",
+   "end_date": "2028-01-03"
+  },
+  {
+   "description": "Vacances d'Hiver",
+   "start_date": "2028-02-19",
+   "end_date": "2028-03-06"
+  },
+  {
+   "description": "Vacances de Printemps",
+   "start_date": "2028-04-22",
+   "end_date": "2028-05-09"
+  },
+  {
+   "description": "Pont de l'Ascension",
+   "start_date": "2028-05-25",
+   "end_date": "2028-05-29"
+  },
+  {
+   "description": "Début des Vacances d'Été",
+   "start_date": "2028-07-04",
+   "end_date": "2028-07-04"
+  }
+ ],
+ "Zone B": [
+  {
+   "description": "Vacances de la Toussaint",
+   "start_date": "2023-10-21",
+   "end_date": "2023-11-06"
+  },
+  {
+   "description": "Vacances de Noël",
+   "start_date": "2023-12-23",
+   "end_date": "2024-01-08"
+  },
+  {
+   "description": "Vacances d'Hiver",
+   "start_date": "2024-02-24",
+   "end_date": "2024-03-11"
+  },
+  {
+   "description": "Vacances de Printemps",
+   "start_date": "2024-04-20",
+   "end_date": "2024-05-06"
+  },
+  {
+   "description": "Pont de l'Ascension",
+   "start_date": "2024-05-09",
+   "end_date": "2024-05-13"
+  },
+  {
+   "description": "Vacances d'Été",
+   "start_date": "2024-07-06",
+   "end_date": "2024-09-02"
+  },
+  {
+   "description": "Vacances de la Toussaint",
+   "start_date": "2024-10-19",
+   "end_date": "2024-11-04"
+  },
+  {
+   "description": "Vacances de Noël",
+   "start_date": "2024-12-21",
+   "end_date": "2025-01-06"
+  },
+  {
+   "description": "Vacances d'Hiver",
+   "start_date": "2025-02-08",
+   "end_date": "2025-02-24"
+  },
+  {
+   "description": "Vacances de Printemps",
+   "start_date": "2025-04-05",
+   "end_date": "2025-04-22"
+  },
+  {
+   "description": "Pont de l'Ascension",
+   "start_date": "2025-05-29",
+   "end_date": "2025-06-02"
+  },
+  {
+   "description": "Vacances d'Été",
+   "start_date": "2025-07-05",
+   "end_date": "2025-09-01"
+  },
+  {
+   "description": "Vacances de la Toussaint",
+   "start_date": "2025-10-18",
+   "end_date": "2025-11-03"
+  },
+  {
+   "description": "Vacances de Noël",
+   "start_date": "2025-12-20",
+   "end_date": "2026-01-05"
+  },
+  {
+   "description": "Vacances d'Hiver",
+   "start_date": "2026-02-14",
+   "end_date": "2026-03-02"
+  },
+  {
+   "description": "Vacances de Printemps",
+   "start_date": "2026-04-11",
+   "end_date": "2026-04-27"
+  },
+  {
+   "description": "Pont de l'Ascension",
+   "start_date": "2026-05-14",
+   "end_date": "2026-05-18"
+  },
+  {
+   "description": "Vacances d'Été",
+   "start_date": "2026-07-04",
+   "end_date": "2026-09-01"
+  },
+  {
+   "description": "Vacances de la Toussaint",
+   "start_date": "2026-10-17",
+   "end_date": "2026-11-02"
+  },
+  {
+   "description": "Vacances de Noël",
+   "start_date": "2026-12-19",
+   "end_date": "2027-01-04"
+  },
+  {
+   "description": "Vacances d'Hiver",
+   "start_date": "2027-02-20",
+   "end_date": "2027-03-08"
+  },
+  {
+   "description": "Vacances de Printemps",
+   "start_date": "2027-04-17",
+   "end_date": "2027-05-03"
+  },
+  {
+   "description": "Pont de l'Ascension",
+   "start_date": "2027-05-07",
+   "end_date": "2027-05-07"
+  },
+  {
+   "description": "Vacances d'Été",
+   "start_date": "2027-07-03",
+   "end_date": "2027-09-02"
+  },
+  {
+   "description": "Vacances de la Toussaint",
+   "start_date": "2027-10-23",
+   "end_date": "2027-11-08"
+  },
+  {
+   "description": "Vacances de Noël",
+   "start_date": "2027-12-18",
+   "end_date": "2028-01-03"
+  },
+  {
+   "description": "Vacances d'Hiver",
+   "start_date": "2028-02-05",
+   "end_date": "2028-02-21"
+  },
+  {
+   "description": "Vacances de Printemps",
+   "start_date": "2028-04-08",
+   "end_date": "2028-04-24"
+  },
+  {
+   "description": "Pont de l'Ascension",
+   "start_date": "2028-05-25",
+   "end_date": "2028-05-29"
+  },
+  {
+   "description": "Début des Vacances d'Été",
+   "start_date": "2028-07-04",
+   "end_date": "2028-07-04"
+  }
+ ],
+ "Zone C": [
+  {
+   "description": "Vacances de la Toussaint",
+   "start_date": "2023-10-21",
+   "end_date": "2023-11-06"
+  },
+  {
+   "description": "Vacances de Noël",
+   "start_date": "2023-12-23",
+   "end_date": "2024-01-08"
+  },
+  {
+   "description": "Vacances d'Hiver",
+   "start_date": "2024-02-10",
+   "end_date": "2024-02-26"
+  },
+  {
+   "description": "Vacances de Printemps",
+   "start_date": "2024-04-06",
+   "end_date": "2024-04-22"
+  },
+  {
+   "description": "Pont de l'Ascension",
+   "start_date": "2024-05-09",
+   "end_date": "2024-05-13"
+  },
+  {
+   "description": "Vacances d'Été",
+   "start_date": "2024-07-06",
+   "end_date": "2024-09-02"
+  },
+  {
+   "description": "Vacances de la Toussaint",
+   "start_date": "2024-10-19",
+   "end_date": "2024-11-04"
+  },
+  {
+   "description": "Vacances de Noël",
+   "start_date": "2024-12-21",
+   "end_date": "2025-01-06"
+  },
+  {
+   "description": "Vacances d'Hiver",
+   "start_date": "2025-02-15",
+   "end_date": "2025-03-03"
+  },
+  {
+   "description": "Vacances de Printemps",
+   "start_date": "2025-04-12",
+   "end_date": "2025-04-28"
+  },
+  {
+   "description": "Pont de l'Ascension",
+   "start_date": "2025-05-29",
+   "end_date": "2025-06-02"
+  },
+  {
+   "description": "Vacances d'Été",
+   "start_date": "2025-07-05",
+   "end_date": "2025-09-01"
+  },
+  {
+   "description": "Vacances de la Toussaint",
+   "start_date": "2025-10-18",
+   "end_date": "2025-11-03"
+  },
+  {
+   "description": "Vacances de Noël",
+   "start_date": "2025-12-20",
+   "end_date": "2026-01-05"
+  },
+  {
+   "description": "Vacances d'Hiver",
+   "start_date": "2026-02-21",
+   "end_date": "2026-03-09"
+  },
+  {
+   "description": "Vacances de Printemps",
+   "start_date": "2026-04-18",
+   "end_date": "2026-05-04"
+  },
+  {
+   "description": "Pont de l'Ascension",
+   "start_date": "2026-05-14",
+   "end_date": "2026-05-18"
+  },
+  {
+   "description": "Vacances d'Été",
+   "start_date": "2026-07-04",
+   "end_date": "2026-09-01"
+  },
+  {
+   "description": "Vacances de la Toussaint",
+   "start_date": "2026-10-17",
+   "end_date": "2026-11-02"
+  },
+  {
+   "description": "Vacances de Noël",
+   "start_date": "2026-12-19",
+   "end_date": "2027-01-04"
+  },
+  {
+   "description": "Vacances d'Hiver",
+   "start_date": "2027-02-06",
+   "end_date": "2027-02-22"
+  },
+  {
+   "description": "Vacances de Printemps",
+   "start_date": "2027-04-03",
+   "end_date": "2027-04-19"
+  },
+  {
+   "description": "Pont de l'Ascension",
+   "start_date": "2027-05-07",
+   "end_date": "2027-05-07"
+  },
+  {
+   "description": "Vacances d'Été",
+   "start_date": "2027-07-03",
+   "end_date": "2027-09-02"
+  },
+  {
+   "description": "Vacances de la Toussaint",
+   "start_date": "2027-10-23",
+   "end_date": "2027-11-08"
+  },
+  {
+   "description": "Vacances de Noël",
+   "start_date": "2027-12-18",
+   "end_date": "2028-01-03"
+  },
+  {
+   "description": "Vacances d'Hiver",
+   "start_date": "2028-02-12",
+   "end_date": "2028-02-28"
+  },
+  {
+   "description": "Vacances de Printemps",
+   "start_date": "2028-04-15",
+   "end_date": "2028-05-02"
+  },
+  {
+   "description": "Pont de l'Ascension",
+   "start_date": "2028-05-25",
+   "end_date": "2028-05-29"
+  },
+  {
+   "description": "Début des Vacances d'Été",
+   "start_date": "2028-07-04",
+   "end_date": "2028-07-04"
+  }
+ ]
+}
