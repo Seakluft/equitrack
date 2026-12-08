@@ -115,7 +115,10 @@ const LessonSheet: React.FC<Props> = ({ date, onClose }) => {
           </div>
           <div className="sheet-head">
             <div style={{ flex: 1 }}>
-              <div className="eyebrow">{STATUS_LABEL[status]}</div>
+              <div className="eyebrow">
+                {lesson?.extra ? `${lesson.extra} · ` : ''}
+                {STATUS_LABEL[status]}
+              </div>
               <h2>{format(date, 'EEEE d MMMM', { locale: fr })}</h2>
               <p>{format(date, 'yyyy')}</p>
             </div>
@@ -127,12 +130,15 @@ const LessonSheet: React.FC<Props> = ({ date, onClose }) => {
           <div className="sheet-body">
             <div className="sheet-section">
               <div className="segmented">
-                <button className={lesson?.isPresent ? 'on-present' : ''} onClick={() => update({ isPresent: true })}>
+                <button
+                  className={lesson?.isPresent ? 'on-present' : ''}
+                  onClick={() => update({ isPresent: true, cancelled: false })}
+                >
                   <Check size={18} /> Présent
                 </button>
                 <button
-                  className={lesson && !lesson.isPresent ? 'on-absent' : ''}
-                  onClick={() => update({ isPresent: false })}
+                  className={lesson && !lesson.isPresent && !lesson.cancelled ? 'on-absent' : ''}
+                  onClick={() => update({ isPresent: false, cancelled: false })}
                 >
                   <X size={18} /> Absent
                 </button>
@@ -141,6 +147,15 @@ const LessonSheet: React.FC<Props> = ({ date, onClose }) => {
                 <p className="hint" style={{ textAlign: 'center' }}>
                   Pré-rempli d'après votre dernière séance : touchez Présent pour valider.
                 </p>
+              )}
+              {/* A lesson the club cancelled is neither attended nor missed. */}
+              {!lesson?.extra && (
+                <button
+                  className={`cancel-toggle ${lesson?.cancelled ? 'on' : ''}`}
+                  onClick={() => update({ cancelled: !lesson?.cancelled, isPresent: false })}
+                >
+                  {lesson?.cancelled ? 'Cours annulé par le club · rétablir' : 'Le club a annulé ce cours'}
+                </button>
               )}
             </div>
 
@@ -215,7 +230,7 @@ const LessonSheet: React.FC<Props> = ({ date, onClose }) => {
                     toast('Séance effacée', () => restore(before));
                   }}
                 >
-                  Effacer cette séance
+                  {lesson.extra ? 'Supprimer cette séance' : 'Effacer cette séance'}
                 </button>
               </div>
             )}

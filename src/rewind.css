@@ -1,0 +1,450 @@
+/* "Ma saison en selle" — story-style season recap (full screen, above everything). */
+
+.rewind {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  overflow: hidden;
+  color: #fbf3e6;
+  background: #15302a;
+  animation: fade-in 0.4s var(--ease);
+}
+
+.rw-bg {
+  position: absolute;
+  inset: 0;
+  animation: rw-bg-in 0.9s var(--ease) both;
+}
+
+.rw-bg .art {
+  position: absolute;
+  inset: 0;
+}
+
+.rw-bg .art img {
+  animation: rw-drift 7s linear both;
+}
+
+.rw-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.tone-forest .rw-bg::after {
+  background: linear-gradient(180deg, rgba(18, 42, 33, 0.55) 0%, rgba(18, 42, 33, 0.78) 45%, rgba(14, 33, 26, 0.96) 100%);
+}
+
+.tone-leather .rw-bg::after {
+  background: linear-gradient(180deg, rgba(64, 33, 15, 0.5) 0%, rgba(78, 40, 18, 0.8) 45%, rgba(52, 26, 11, 0.96) 100%);
+}
+
+@keyframes rw-bg-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rw-drift {
+  from {
+    transform: scale(1.12);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+/* Story progress bars */
+.rw-progress {
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--safe-top) + 12px);
+  left: 14px;
+  right: 60px;
+  display: flex;
+  gap: 4px;
+}
+
+.rw-progress span {
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(251, 243, 230, 0.28);
+  overflow: hidden;
+}
+
+.rw-progress span.done i,
+.rw-progress span.now i {
+  display: block;
+  height: 100%;
+  background: #fbf3e6;
+}
+
+.rw-progress span.now i {
+  animation: rw-fill linear both;
+}
+
+@keyframes rw-fill {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+.rw-close {
+  position: absolute;
+  z-index: 4;
+  top: calc(var(--safe-top) + 2px);
+  right: 10px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: none;
+  background: none;
+  color: #fbf3e6;
+}
+
+/* Tap zones: left third goes back, the rest goes forward */
+.rw-tap {
+  position: absolute;
+  z-index: 2;
+  top: 60px;
+  bottom: 0;
+  border: none;
+  background: transparent;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.rw-prev {
+  left: 0;
+  width: 33%;
+}
+
+.rw-next {
+  right: 0;
+  width: 67%;
+}
+
+/* Slide content */
+.rw-slide {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  padding: calc(var(--safe-top) + 80px) 28px calc(var(--safe-bottom) + 48px);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.rw-slide > * {
+  animation: rw-rise 0.8s var(--ease) both;
+}
+
+.rw-slide > *:nth-child(2) {
+  animation-delay: 0.12s;
+}
+
+.rw-slide > *:nth-child(3) {
+  animation-delay: 0.24s;
+}
+
+.rw-slide > *:nth-child(4) {
+  animation-delay: 0.36s;
+}
+
+@keyframes rw-rise {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+    filter: blur(4px);
+  }
+}
+
+.rw-kicker {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #e9cc98;
+}
+
+.rw-title {
+  margin-top: 14px;
+  font-size: 3.1rem;
+  line-height: 1.02;
+  font-weight: 500;
+  font-variation-settings: 'opsz' 144;
+}
+
+.rw-title em,
+.rw-name {
+  font-style: italic;
+  color: #f0d6a6;
+}
+
+.rw-big {
+  margin-top: 10px;
+  font-family: var(--display);
+  font-size: 6.2rem;
+  line-height: 0.95;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.rw-big small {
+  margin-left: 8px;
+  font-size: 1.6rem;
+  font-family: var(--sans);
+  font-weight: 600;
+  opacity: 0.8;
+}
+
+.rw-label {
+  margin-top: 6px;
+  font-family: var(--display);
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+
+.rw-name {
+  margin-top: 12px;
+  font-size: 2.6rem;
+  line-height: 1.05;
+  font-weight: 500;
+}
+
+.rw-text {
+  margin: 14px 0 0;
+  max-width: 32ch;
+  font-size: 1.05rem;
+  line-height: 1.5;
+  color: rgba(251, 243, 230, 0.85);
+}
+
+.rw-text strong {
+  color: #fff8ec;
+}
+
+.rw-horse {
+  margin: 22px 0 4px;
+}
+
+.rw-horse .avatar {
+  border: 4px solid #fbf3e6;
+  box-shadow: 0 24px 50px -18px rgba(0, 0, 0, 0.7);
+  animation: pop 0.9s var(--ease) both;
+}
+
+.rw-medal {
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.rw-medal .rank {
+  padding: 10px 18px;
+}
+
+.rw-medal .rank strong {
+  font-size: 1.8rem;
+}
+
+.rw-medal .rw-text {
+  margin: 0;
+}
+
+/* Final shareable card */
+.rw-final {
+  justify-content: center;
+  align-items: center;
+  gap: 22px;
+}
+
+.rw-card {
+  width: min(340px, 100%);
+  padding: 22px 22px 20px;
+  border-radius: 26px;
+  background: #fbf5ea;
+  color: var(--ink);
+  border: 1px solid #e3d3b8;
+  outline: 1.5px dashed #d3bfa0;
+  outline-offset: -9px;
+  box-shadow: 0 30px 60px -24px rgba(0, 0, 0, 0.75);
+  animation: rw-card-in 0.9s var(--ease) both;
+}
+
+@keyframes rw-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(30px) rotate(-2deg) scale(0.96);
+  }
+}
+
+.rw-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--leather);
+  font-family: var(--display);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.rw-card-title {
+  margin-top: 10px;
+  font-family: var(--display);
+  font-size: 1.8rem;
+  line-height: 1.1;
+  font-weight: 500;
+}
+
+.rw-card-title em {
+  color: var(--leather);
+}
+
+.rw-card-horse {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.rw-card-horse small {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--brass);
+}
+
+.rw-card-horse strong {
+  font-family: var(--display);
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.rw-card-grid {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+  background: #fffdf8;
+}
+
+.rw-card-grid div {
+  padding: 12px 14px;
+}
+
+.rw-card-grid div:nth-child(even) {
+  border-left: 1px solid var(--line);
+}
+
+.rw-card-grid div:nth-child(n + 3) {
+  border-top: 1px solid var(--line);
+}
+
+.rw-card-grid strong {
+  display: block;
+  font-family: var(--display);
+  font-size: 1.7rem;
+  line-height: 1;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.rw-card-grid small {
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.rw-card-foot {
+  margin-top: 14px;
+  font-size: 0.86rem;
+  color: var(--ink-2);
+  text-align: center;
+}
+
+.rw-actions {
+  display: flex;
+  gap: 10px;
+  animation: rw-rise 0.8s var(--ease) 0.3s both;
+}
+
+.rw-actions .btn-ghost {
+  background: rgba(251, 243, 230, 0.12);
+  border-color: rgba(251, 243, 230, 0.4);
+  color: #fbf3e6;
+}
+
+/* Entry point in the statistics tab */
+.rewind-entry {
+  position: relative;
+  width: 100%;
+  height: 132px;
+  margin-bottom: 16px;
+  padding: 0;
+  border: none;
+  border-radius: 22px;
+  overflow: hidden;
+  text-align: left;
+  color: #fbf3e6;
+  box-shadow: 0 20px 36px -22px rgba(92, 49, 24, 0.9);
+  outline: 1px dashed rgba(246, 236, 218, 0.5);
+  outline-offset: -6px;
+}
+
+.rewind-entry .art {
+  position: absolute;
+  inset: 0;
+}
+
+.rewind-entry::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, rgba(78, 40, 18, 0.95) 0%, rgba(92, 49, 24, 0.75) 55%, rgba(92, 49, 24, 0.2) 100%);
+}
+
+.rewind-entry > div {
+  position: relative;
+  z-index: 1;
+  padding: 20px 22px;
+}
+
+.rewind-entry small {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #e9cc98;
+}
+
+.rewind-entry strong {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--display);
+  font-size: 1.6rem;
+  line-height: 1.05;
+  font-weight: 500;
+}
+
+.rewind-entry span {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.84rem;
+  color: rgba(251, 243, 230, 0.8);
+}
+
+.rw-card-title em {
+  white-space: nowrap;
+}

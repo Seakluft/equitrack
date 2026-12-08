@@ -71,6 +71,7 @@ const cleanSettings = (s: Partial<Settings>): Settings => ({
   skipHolidays: s.skipHolidays ?? DEFAULT_SETTINGS.skipHolidays,
   configured: s.configured ?? false,
   weight: Number(s.weight ?? DEFAULT_SETTINGS.weight),
+  autoBackup: s.autoBackup ?? DEFAULT_SETTINGS.autoBackup,
 });
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {

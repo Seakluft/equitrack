@@ -6,6 +6,7 @@ import { WEEKDAYS } from './constants';
 import CalendarView, { SCROLL_TO_NEXT } from './components/CalendarView';
 import { ToastProvider } from './context/ToastContext';
 import { haptic } from './utils/haptics';
+import { autoBackupIfDue } from './utils/backup';
 import StatsView from './components/StatsView';
 import CompetitionsView from './components/CompetitionsView';
 import SettingsView from './components/SettingsView';
@@ -55,7 +56,7 @@ const daysLabel = (days: number[]) => {
 };
 
 const AppContent: React.FC = () => {
-  const { settings, holidays, competitions } = useApp();
+  const { settings, holidays, competitions, exportData } = useApp();
   const [tab, setTab] = useState<Tab>('calendar');
   const [seasonYear, setSeasonYear] = useState(currentSeasonYear);
   // Direction of the last move, so views and the season label slide the right way.
@@ -79,6 +80,15 @@ const AppContent: React.FC = () => {
     setSeasonDir(delta > 0 ? 'up' : 'down');
     setSeasonYear((y) => y + delta);
   };
+
+  // Weekly copy in Documents/EquiTrack, a few seconds after launch (Android only).
+  useEffect(() => {
+    if (!settings.configured || !settings.autoBackup) return;
+    const t = setTimeout(() => void autoBackupIfDue(exportData()), 4000);
+    return () => clearTimeout(t);
+    // Once per launch: later changes wait for next week's backup.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [settings.configured, settings.autoBackup]);
 
   // The calendar scrolls itself to the next lesson; other tabs start at the top.
   useEffect(() => {
@@ -159,7 +169,7 @@ const AppContent: React.FC = () => {
       </header>
 
       <main key={`${tab}-${seasonYear}`} className={`view view-${tabDir}`}>
-        {tab === 'calendar' && <CalendarView dates={lessonDates} />}
+        {tab === 'calendar' && <CalendarView dates={lessonDates} range={seasonBounds(seasonYear)} />}
         {tab === 'competitions' && <CompetitionsView />}
         {tab === 'stats' && (
           <div style={{ paddingTop: 28 }}>

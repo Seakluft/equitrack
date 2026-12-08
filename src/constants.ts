@@ -11,6 +11,7 @@ export const DEFAULT_SETTINGS = {
   skipHolidays: true,
   configured: false,
   weight: 60, // rider weight in kg, for the calorie estimate
+  autoBackup: true,
 };
 
 /** Monday first, as on a French calendar. Values are JS weekdays (0 = Sunday). */

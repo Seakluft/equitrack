@@ -2,6 +2,12 @@ export interface Horse {
   id: string;
   name: string;
   iconUrl?: string; // data URI (photo chosen on the phone); default icon when empty
+  // Optional profile: fill in what you know.
+  birthYear?: number;
+  breed?: string; // race, e.g. "Selle Français"
+  coat?: string; // robe, e.g. "Bai"
+  temperament?: string; // caractère
+  tips?: string; // what works well with this horse
 }
 
 /** A discipline id from src/disciplines.ts. */
@@ -15,6 +21,10 @@ export interface Lesson {
   discipline?: Discipline;
   notes?: string;
   duration: number; // minutes
+  /** Set for a session outside the regular days: 'Stage', 'Rattrapage', 'Balade'… */
+  extra?: string;
+  /** The club cancelled this lesson: it counts neither as attended nor as missed. */
+  cancelled?: boolean;
 }
 
 export interface Settings {
@@ -25,6 +35,7 @@ export interface Settings {
   skipHolidays: boolean; // true: no lessons during school holidays of `zone`
   configured: boolean; // false until the first-launch setup is done
   weight: number; // rider weight in kg, for the calorie estimate
+  autoBackup: boolean; // weekly copy in Documents/EquiTrack (Android)
 }
 
 export interface Holiday {

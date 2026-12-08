@@ -5,6 +5,7 @@ import '@fontsource-variable/fraunces/opsz-italic.css'
 import '@fontsource-variable/inter/index.css'
 import './theme.css'
 import './sellerie.css'
+import './rewind.css'
 import App from './App.tsx'
 
 // The app manages its own scroll position (calendar opens on the next lesson).

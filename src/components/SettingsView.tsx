@@ -1,116 +1,13 @@
 import React, { useRef, useState } from 'react';
-import { Camera, Download, Pencil, Plus, Trash2, Upload } from 'lucide-react';
+import { Download, Pencil, Plus, Upload } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { useToast } from '../context/ToastContext';
 import { haptic } from '../utils/haptics';
 import type { Horse } from '../types';
-import { imageToIcon, saveBackup } from '../utils/backup';
+import { autoBackupAvailable, readAutoBackupState, runAutoBackup, saveBackup } from '../utils/backup';
 import ScheduleFields from './ScheduleFields';
 import HorseAvatar from './HorseAvatar';
-import Sheet from './Sheet';
-
-/** Add or edit a horse: name + photo picked on the phone. */
-const HorseSheet: React.FC<{ horse?: Horse; onClose: () => void }> = ({ horse, onClose }) => {
-  const { addHorse, updateHorse, removeHorse, snapshot, restore } = useApp();
-  const notify = useToast();
-  const [name, setName] = useState(horse?.name ?? '');
-  const [icon, setIcon] = useState(horse?.iconUrl);
-
-  const pick = async (file?: File) => {
-    if (!file) return;
-    try {
-      setIcon(await imageToIcon(file, 256));
-    } catch (e) {
-      notify((e as Error).message);
-    }
-  };
-
-  const save = (close: () => void) => {
-    if (!name.trim()) return;
-    if (horse) updateHorse({ ...horse, name: name.trim(), iconUrl: icon });
-    else addHorse({ id: crypto.randomUUID(), name: name.trim(), iconUrl: icon });
-    close();
-  };
-
-  return (
-    <Sheet onClose={onClose}>
-      {(close) => (
-        <>
-          <div className="sheet-head">
-            <div style={{ flex: 1 }}>
-              <div className="eyebrow">{horse ? 'Modifier' : 'Nouveau cheval'}</div>
-              <h2 style={{ textTransform: 'none' }}>{name.trim() || 'Votre cheval'}</h2>
-            </div>
-          </div>
-          <div className="sheet-body">
-            <label
-              style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, cursor: 'pointer' }}
-            >
-              <div style={{ position: 'relative' }}>
-                <HorseAvatar horse={{ id: '', name, iconUrl: icon }} size={112} />
-                <span
-                  className="icon-btn"
-                  style={{
-                    position: 'absolute',
-                    right: -2,
-                    bottom: -2,
-                    borderRadius: '50%',
-                    background: 'var(--forest)',
-                    color: '#f6efe2',
-                    borderColor: 'var(--card)',
-                  }}
-                >
-                  <Camera size={18} />
-                </span>
-              </div>
-              <span className="hint" style={{ margin: 0 }}>
-                Toucher pour choisir une photo
-              </span>
-              <input type="file" accept="image/*" hidden onChange={(e) => pick(e.target.files?.[0])} />
-            </label>
-
-            <div className="sheet-section" style={{ marginTop: 22 }}>
-              <span className="field-label">Nom</span>
-              <input
-                className="input"
-                placeholder="Ex. Tornade"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-              />
-            </div>
-
-            <div className="sheet-section">
-              <button
-                className="btn btn-primary btn-block"
-                disabled={!name.trim()}
-                onClick={() => save(close)}
-                style={{ opacity: name.trim() ? 1 : 0.5 }}
-              >
-                {horse ? 'Enregistrer' : 'Ajouter le cheval'}
-              </button>
-              {horse && (
-                <button
-                  className="btn btn-danger btn-block"
-                  style={{ marginTop: 8 }}
-                  onClick={() => {
-                    // No confirmation dialog: the toast offers to undo instead.
-                    const before = snapshot();
-                    removeHorse(horse.id);
-                    haptic('warning');
-                    close();
-                    notify(`${horse.name} supprimé`, () => restore(before));
-                  }}
-                >
-                  <Trash2 size={17} /> Supprimer
-                </button>
-              )}
-            </div>
-          </div>
-        </>
-      )}
-    </Sheet>
-  );
-};
+import HorseSheet from './HorseSheet';
 
 const NumberField: React.FC<{ label: string; suffix: string; value: number; onChange: (n: number) => void }> = ({
   label,
@@ -139,6 +36,26 @@ const SettingsView: React.FC = () => {
   const notify = useToast();
   const [editing, setEditing] = useState<Horse | 'new' | null>(null);
   const importInput = useRef<HTMLInputElement>(null);
+
+  const [auto, setAuto] = useState(readAutoBackupState);
+  const [saving, setSaving] = useState(false);
+  const autoLabel = !autoBackupAvailable()
+    ? "Disponible dans l'application Android"
+    : !settings.autoBackup
+      ? 'Désactivée'
+      : auto.error
+        ? `Échec : ${auto.error}`
+        : auto.at
+          ? `Dernière copie le ${new Date(auto.at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}`
+          : 'Première copie au prochain lancement';
+
+  const backupNow = async () => {
+    setSaving(true);
+    const state = await runAutoBackup(exportData());
+    setAuto(state);
+    setSaving(false);
+    notify(state.error ? `Échec de la sauvegarde : ${state.error}` : 'Copie enregistrée dans Documents/EquiTrack');
+  };
 
   const handleExport = async () => {
     try {
@@ -185,6 +102,13 @@ const SettingsView: React.FC = () => {
               <HorseAvatar horse={h} size={44} />
               <div className="row-text">
                 <strong>{h.name}</strong>
+                {(h.breed || h.coat || h.birthYear) && (
+                  <small>
+                    {[h.breed, h.coat, h.birthYear ? `${new Date().getFullYear() - h.birthYear} ans` : null]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </small>
+                )}
               </div>
               <button className="icon-btn" aria-label={`Modifier ${h.name}`} onClick={() => setEditing(h)}>
                 <Pencil size={16} />
@@ -230,9 +154,29 @@ const SettingsView: React.FC = () => {
       <div className="section">
         <div className="section-label">Sauvegarde</div>
         <div className="card">
-          <p className="hint" style={{ margin: '0 0 14px' }}>
-            Vos données restent sur ce téléphone. Exportez-les de temps en temps : désinstaller l'application les
-            efface.
+          <div className="row auto-backup">
+            <div className="row-text">
+              <strong>Sauvegarde automatique</strong>
+              <small>{autoLabel}</small>
+            </div>
+            <button
+              role="switch"
+              aria-checked={settings.autoBackup}
+              aria-label="Sauvegarde automatique"
+              className={`switch ${settings.autoBackup ? 'on' : ''}`}
+              onClick={() => updateSettings({ ...settings, autoBackup: !settings.autoBackup })}
+            >
+              <span />
+            </button>
+          </div>
+          {autoBackupAvailable() && settings.autoBackup && (
+            <button className="btn-link" onClick={backupNow} disabled={saving}>
+              {saving ? 'Sauvegarde en cours…' : 'Sauvegarder maintenant'}
+            </button>
+          )}
+          <p className="hint" style={{ margin: '14px 0' }}>
+            Une copie chaque semaine dans le dossier Documents/EquiTrack du téléphone : elle reste même si
+            l'application est désinstallée. Pour la récupérer, touchez Restaurer et choisissez le fichier.
           </p>
           <div className="grid-2">
             <button className="btn btn-ghost" onClick={handleExport}>

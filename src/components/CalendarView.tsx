@@ -1,13 +1,17 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { differenceInCalendarDays, format, isSameDay, startOfDay } from 'date-fns';
+import { differenceInCalendarDays, format, isSameDay, parseISO, startOfDay } from 'date-fns';
 import { fr } from 'date-fns/locale';
-import { Check, CheckCheck, StickyNote, X } from 'lucide-react';
+import { Check, CheckCheck, Plus, StickyNote, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { useToast } from '../context/ToastContext';
+import type { Competition } from '../types';
 import { getDiscipline } from '../disciplines';
 import { lessonStatus, STATUS_LABEL } from '../utils/lessonStatus';
 import { haptic } from '../utils/haptics';
 import LessonSheet from './LessonSheet';
+import ExtraLessonSheet from './ExtraLessonSheet';
+import CompetitionSheet from './CompetitionSheet';
+import CompetitionRow from './CompetitionRow';
 import HorseAvatar from './HorseAvatar';
 import Art from './Art';
 
@@ -23,24 +27,51 @@ const relative = (date: Date, today: Date) => {
 
 const key = (d: Date) => format(d, 'yyyy-MM-dd');
 
-const CalendarView: React.FC<{ dates: Date[] }> = ({ dates }) => {
-  const { lessons, horses, addLesson, addLessons, draftLesson, snapshot, restore } = useApp();
+/** One line of the calendar: a lesson (regular or extra) or a competition. */
+type Entry = { date: Date; kind: 'lesson' } | { date: Date; kind: 'competition'; competition: Competition };
+
+interface Props {
+  /** Regular lesson dates of the season (holidays already removed). */
+  dates: Date[];
+  /** Season bounds (YYYY-MM-DD), to pick the extra sessions and competitions to show. */
+  range: { start: string; end: string };
+}
+
+const CalendarView: React.FC<Props> = ({ dates, range }) => {
+  const { lessons, horses, competitions, addLesson, addLessons, draftLesson, snapshot, restore } = useApp();
   const toast = useToast();
   const [open, setOpen] = useState<Date | null>(null);
+  const [openCompetition, setOpenCompetition] = useState<Competition | null>(null);
+  const [adding, setAdding] = useState(false);
   const today = startOfDay(new Date());
 
   const byDate = useMemo(() => new Map(lessons.map((l) => [l.date, l])), [lessons]);
+  const planned = useMemo(() => new Set(dates.map(key)), [dates]);
+
+  // Regular lessons + sessions added outside the schedule + competitions, in date order.
+  const entries = useMemo(() => {
+    const inSeason = (d: string) => d >= range.start && d <= range.end;
+    const list: Entry[] = dates.map((date) => ({ date, kind: 'lesson' as const }));
+    for (const l of lessons) {
+      if (!planned.has(l.date) && inSeason(l.date)) list.push({ date: parseISO(l.date), kind: 'lesson' });
+    }
+    for (const c of competitions) {
+      if (inSeason(c.date)) list.push({ date: parseISO(c.date), kind: 'competition', competition: c });
+    }
+    return list.sort((a, b) => a.date.getTime() - b.date.getTime() || (a.kind === 'lesson' ? -1 : 1));
+  }, [dates, lessons, competitions, planned, range]);
 
   const months = useMemo(() => {
-    const map = new Map<string, Date[]>();
-    for (const d of dates) {
-      const k = format(d, 'yyyy-MM');
-      map.set(k, [...(map.get(k) ?? []), d]);
+    const map = new Map<string, Entry[]>();
+    for (const e of entries) {
+      const k = format(e.date, 'yyyy-MM');
+      map.set(k, [...(map.get(k) ?? []), e]);
     }
     return [...map.entries()];
-  }, [dates]);
+  }, [entries]);
 
-  const next = dates.find((d) => d >= today);
+  const lessonDates = entries.filter((e) => e.kind === 'lesson').map((e) => e.date);
+  const next = lessonDates.find((d) => d >= today && !byDate.get(key(d))?.cancelled);
   const nextMonth = next ? format(next, 'yyyy-MM') : undefined;
   const nextMonthRef = useRef<HTMLElement>(null);
   const todo = dates.filter((d) => d < today && !byDate.has(key(d)));
@@ -88,7 +119,7 @@ const CalendarView: React.FC<{ dates: Date[] }> = ({ dates }) => {
             <strong>{format(next, 'd')}</strong>
           </div>
           <div className="next-text">
-            <div className="eyebrow">Prochain cours</div>
+            <div className="eyebrow">{nextLesson?.extra ? nextLesson.extra : 'Prochain cours'}</div>
             <h3>{relative(next, today)}</h3>
             <p>
               {format(next, 'EEEE d MMMM', { locale: fr })}
@@ -114,7 +145,12 @@ const CalendarView: React.FC<{ dates: Date[] }> = ({ dates }) => {
           </div>
         )}
 
-        {!dates.length && (
+        <button className="add-extra fade-up" onClick={() => setAdding(true)}>
+          <Plus size={18} /> Séance hors planning
+          <small>stage, rattrapage, balade…</small>
+        </button>
+
+        {!entries.length && (
           <div className="empty">
             <Art name="empty" className="empty-art" />
             <h3>Aucun cours cette saison</h3>
@@ -122,18 +158,35 @@ const CalendarView: React.FC<{ dates: Date[] }> = ({ dates }) => {
           </div>
         )}
 
-        {months.map(([monthKey, days]) => {
-          const done = days.filter((d) => byDate.get(key(d))?.isPresent).length;
+        {months.map(([monthKey, items]) => {
+          const monthLessons = items.filter((e) => e.kind === 'lesson');
+          const done = monthLessons.filter((e) => byDate.get(key(e.date))?.isPresent).length;
+          const counted = monthLessons.filter((e) => !byDate.get(key(e.date))?.cancelled).length;
+          const shows = items.length - monthLessons.length;
           return (
             <section className="month" key={monthKey} ref={monthKey === nextMonth ? nextMonthRef : undefined}>
               <div className="month-head">
-                <h2>{format(days[0], 'MMMM yyyy', { locale: fr })}</h2>
+                <h2>{format(items[0].date, 'MMMM yyyy', { locale: fr })}</h2>
                 <span>
-                  {done}/{days.length} cours
+                  {done}/{counted} cours{shows ? ` · ${shows} concours` : ''}
                 </span>
               </div>
               <div className="lessons">
-                {days.map((d, i) => {
+                {items.map((entry, i) => {
+                  if (entry.kind === 'competition') {
+                    const c = entry.competition;
+                    return (
+                      <CompetitionRow
+                        key={`c-${c.id}`}
+                        c={c}
+                        past={c.date < key(today)}
+                        index={i}
+                        tagged
+                        onOpen={() => setOpenCompetition(c)}
+                      />
+                    );
+                  }
+                  const d = entry.date;
                   const lesson = byDate.get(key(d));
                   const status = lessonStatus(d, lesson, today);
                   const horse = horses.find((h) => h.id === lesson?.horseId);
@@ -143,7 +196,7 @@ const CalendarView: React.FC<{ dates: Date[] }> = ({ dates }) => {
                       key={d.toISOString()}
                       role="button"
                       tabIndex={0}
-                      className={`lesson is-${status} ${isSameDay(d, today) ? 'is-today' : ''}`}
+                      className={`lesson is-${status} ${isSameDay(d, today) ? 'is-today' : ''} ${lesson?.extra ? 'is-extra' : ''}`}
                       style={{ '--i': Math.min(i, 6) } as React.CSSProperties}
                       onClick={() => setOpen(d)}
                       onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && setOpen(d)}
@@ -154,13 +207,16 @@ const CalendarView: React.FC<{ dates: Date[] }> = ({ dates }) => {
                       </div>
                       <div className="lesson-body">
                         <div className="lesson-title">
-                          {discipline ? (
+                          {status === 'cancelled' ? (
+                            'Cours annulé par le club'
+                          ) : discipline ? (
                             discipline.label
                           ) : (
                             <span style={{ textTransform: 'capitalize' }}>{format(d, 'EEEE', { locale: fr })}</span>
                           )}
                         </div>
                         <div className="lesson-meta">
+                          {lesson?.extra && <span className="tag">{lesson.extra}</span>}
                           {horse ? (
                             <>
                               <HorseAvatar horse={horse} size={18} />
@@ -168,10 +224,16 @@ const CalendarView: React.FC<{ dates: Date[] }> = ({ dates }) => {
                             </>
                           ) : (
                             <span>
-                              {lesson ? 'Sans cheval' : status === 'upcoming' ? 'Cours prévu' : 'Étiez-vous là ?'}
+                              {lesson
+                                ? status === 'cancelled'
+                                  ? 'Ne compte pas comme une absence'
+                                  : 'Sans cheval'
+                                : status === 'upcoming'
+                                  ? 'Cours prévu'
+                                  : 'Étiez-vous là ?'}
                             </span>
                           )}
-                          {lesson && (
+                          {lesson && status !== 'cancelled' && (
                             <>
                               <span className="dot" />
                               <span>{lesson.duration} min</span>
@@ -218,6 +280,14 @@ const CalendarView: React.FC<{ dates: Date[] }> = ({ dates }) => {
       </div>
 
       {open && <LessonSheet date={open} onClose={() => setOpen(null)} />}
+      {openCompetition && <CompetitionSheet competition={openCompetition} onClose={() => setOpenCompetition(null)} />}
+      {adding && (
+        <ExtraLessonSheet
+          plannedDates={planned}
+          onClose={() => setAdding(false)}
+          onCreated={(date) => setOpen(parseISO(date))}
+        />
+      )}
     </>
   );
 };

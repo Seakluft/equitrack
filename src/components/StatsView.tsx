@@ -5,6 +5,8 @@ import { getDiscipline } from '../disciplines';
 import { seasonBounds, seasonLabel } from '../utils/dateUtils';
 import HorseAvatar from './HorseAvatar';
 import GroupThumb from './GroupThumb';
+import SeasonRewind from './SeasonRewind';
+import Art from './Art';
 import { useCountUp } from '../utils/useCountUp';
 import { rankLabel } from '../utils/competitions';
 
@@ -20,13 +22,15 @@ const StatsView: React.FC<Props> = ({ seasonYear, dates }) => {
   const { lessons, horses, settings, competitions } = useApp();
   const [scope, setScope] = useState<'season' | 'all'>('season');
   const [horseFilter, setHorseFilter] = useState('');
+  const [rewind, setRewind] = useState(false);
 
   const stats = useMemo(() => {
     const { start, end } = seasonBounds(seasonYear);
     const inSeason = (date: string) => date >= start && date <= end;
     const scoped = lessons.filter((l) => scope === 'all' || inSeason(l.date));
     const present = scoped.filter((l) => l.isPresent && (!horseFilter || l.horseId === horseFilter));
-    const absent = scoped.filter((l) => !l.isPresent).length;
+    // A lesson cancelled by the club is neither attended nor missed.
+    const absent = scoped.filter((l) => !l.isPresent && !l.cancelled).length;
     const presentAll = scoped.filter((l) => l.isPresent).length;
 
     const minutes = present.reduce((sum, l) => sum + l.duration, 0);
@@ -50,7 +54,9 @@ const StatsView: React.FC<Props> = ({ seasonYear, dates }) => {
     const seasonCost = settings.licensePrice + settings.forfaitPrice;
 
     const today = format(startOfDay(new Date()), 'yyyy-MM-dd');
-    const pastPlanned = dates.filter((d) => format(d, 'yyyy-MM-dd') <= today).length;
+    const cancelledDates = new Set(lessons.filter((l) => l.cancelled).map((l) => l.date));
+    const plannedDates = dates.map((d) => format(d, 'yyyy-MM-dd')).filter((d) => !cancelledDates.has(d));
+    const pastPlanned = plannedDates.filter((d) => d <= today).length;
 
     return {
       present: present.length,
@@ -61,7 +67,7 @@ const StatsView: React.FC<Props> = ({ seasonYear, dates }) => {
       byDiscipline: count((l) => l.discipline),
       costPerLesson: attendedThisSeason ? seasonCost / attendedThisSeason : null,
       attendance: absent + presentAll ? presentAll / (absent + presentAll) : null,
-      planned: dates.length,
+      planned: plannedDates.length,
       pastPlanned,
     };
   }, [lessons, scope, horseFilter, seasonYear, dates, settings]);
@@ -94,6 +100,16 @@ const StatsView: React.FC<Props> = ({ seasonYear, dates }) => {
 
   return (
     <div className="content">
+      <button className="rewind-entry fade-up" onClick={() => setRewind(true)}>
+        <Art name="header-stats" />
+        <div>
+          <small>Rewind · saison {seasonLabel(seasonYear)}</small>
+          <strong>Ma saison en selle</strong>
+          <span>Ton cheval de cœur, ta série record, tes podiums…</span>
+        </div>
+      </button>
+      {rewind && <SeasonRewind seasonYear={seasonYear} onClose={() => setRewind(false)} />}
+
       <div className="filters" style={{ marginTop: 0 }}>
         <button className={`chip ${scope === 'season' ? 'on' : ''}`} onClick={() => setScope('season')}>
           Saison {seasonLabel(seasonYear)}
