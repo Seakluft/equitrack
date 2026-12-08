@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { CalendarDays, ChartNoAxesColumn, ChevronLeft, ChevronRight, Settings2 } from 'lucide-react';
+import { CalendarDays, ChartNoAxesColumn, ChevronLeft, ChevronRight, Settings2, Trophy } from 'lucide-react';
 import { AppProvider, useApp } from './context/AppContext';
 import { currentSeasonYear, getLessonDates, isHolidayDate, seasonBounds, seasonLabel } from './utils/dateUtils';
 import { WEEKDAYS } from './constants';
@@ -7,17 +7,20 @@ import CalendarView, { SCROLL_TO_NEXT } from './components/CalendarView';
 import { ToastProvider } from './context/ToastContext';
 import { haptic } from './utils/haptics';
 import StatsView from './components/StatsView';
+import CompetitionsView from './components/CompetitionsView';
 import SettingsView from './components/SettingsView';
 import SetupScreen from './components/SetupScreen';
 import Celebration from './components/Celebration';
 import Horseshoe from './components/Horseshoe';
 import Art from './components/Art';
 import type { ArtName } from './assets/art';
+import type { Competition } from './types';
 
-type Tab = 'calendar' | 'stats' | 'settings';
+type Tab = 'calendar' | 'competitions' | 'stats' | 'settings';
 
 const TABS: { id: Tab; label: string; icon: typeof CalendarDays }[] = [
   { id: 'calendar', label: 'Calendrier', icon: CalendarDays },
+  { id: 'competitions', label: 'Concours', icon: Trophy },
   { id: 'stats', label: 'Statistiques', icon: ChartNoAxesColumn },
   { id: 'settings', label: 'Réglages', icon: Settings2 },
 ];
@@ -30,7 +33,17 @@ const seasonalCalendarArt = (month = new Date().getMonth()): ArtName => {
   return 'header-calendar-autumn';
 };
 
-const artFor = (tab: Tab): ArtName => (tab === 'calendar' ? seasonalCalendarArt() : `header-${tab}`);
+const artFor = (tab: Tab): ArtName => {
+  if (tab === 'calendar') return seasonalCalendarArt();
+  if (tab === 'competitions') return 'header-competitions';
+  return `header-${tab}`;
+};
+
+const competitionsLabel = (list: Competition[]) => {
+  if (!list.length) return 'Engagements, résultats et classements';
+  const podiums = list.filter((c) => c.rank && c.rank <= 3).length;
+  return `${list.length} concours${podiums ? ` · ${podiums} podium${podiums > 1 ? 's' : ''}` : ''}`;
+};
 
 const daysLabel = (days: number[]) => {
   const names = WEEKDAYS.filter((d) => days.includes(d.value)).map((d) => d.long);
@@ -42,7 +55,7 @@ const daysLabel = (days: number[]) => {
 };
 
 const AppContent: React.FC = () => {
-  const { settings, holidays } = useApp();
+  const { settings, holidays, competitions } = useApp();
   const [tab, setTab] = useState<Tab>('calendar');
   const [seasonYear, setSeasonYear] = useState(currentSeasonYear);
   // Direction of the last move, so views and the season label slide the right way.
@@ -95,7 +108,7 @@ const AppContent: React.FC = () => {
             </span>
             EquiTrack
           </div>
-          {tab !== 'settings' && (
+          {(tab === 'calendar' || tab === 'stats') && (
             <div className="season-switch">
               <button aria-label="Saison précédente" onClick={() => shiftSeason(-1)}>
                 <ChevronLeft size={18} />
@@ -117,6 +130,11 @@ const AppContent: React.FC = () => {
               Ma saison <em>à cheval</em>
             </>
           )}
+          {tab === 'competitions' && (
+            <>
+              Mes <em>concours</em>
+            </>
+          )}
           {tab === 'stats' && (
             <>
               Mes <em>progrès</em>
@@ -129,13 +147,20 @@ const AppContent: React.FC = () => {
           )}
         </h1>
         <p className="hero-sub">
-          Le {daysLabel(settings.lessonDays)} · {settings.skipHolidays ? settings.zone.replace('Zone', 'zone') : 'toute l’année'} ·{' '}
-          {lessonDates.length} cours
+          {tab === 'competitions' ? (
+            competitionsLabel(competitions)
+          ) : (
+            <>
+              Le {daysLabel(settings.lessonDays)} ·{' '}
+              {settings.skipHolidays ? settings.zone.replace('Zone', 'zone') : 'toute l’année'} · {lessonDates.length} cours
+            </>
+          )}
         </p>
       </header>
 
       <main key={`${tab}-${seasonYear}`} className={`view view-${tabDir}`}>
         {tab === 'calendar' && <CalendarView dates={lessonDates} />}
+        {tab === 'competitions' && <CompetitionsView />}
         {tab === 'stats' && (
           <div style={{ paddingTop: 28 }}>
             <StatsView seasonYear={seasonYear} dates={lessonDates} />

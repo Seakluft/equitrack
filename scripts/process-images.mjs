@@ -17,6 +17,8 @@ const jobs = [
   { file: 'arena-spring.jpg', name: 'header-calendar-spring', width: 960 },
   { file: 'arena-autumn.jpg', name: 'header-calendar-autumn', width: 960 },
   { file: 'celebration.jpg', name: 'celebration', width: 520 },
+  { file: 'show-ground.jpg', name: 'header-competitions', width: 960 },
+  { file: 'rosettes.jpg', name: 'empty-competitions', width: 480 },
   // Lesson sheet banners, one per family of disciplines
   { file: 'flatwork.jpg', name: 'discipline-bases', width: 800 },
   { file: 'show-jumping.jpg', name: 'discipline-sport', width: 800 },

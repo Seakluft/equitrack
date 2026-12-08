@@ -11,6 +11,7 @@ EquiTrack est une application de suivi des cours d'équitation.
 - **Fiche de séance :** Présence ou absence, cheval, discipline, durée et notes, depuis une fiche qui s'ouvre en bas de l'écran.
 - **40 disciplines équestres :** Du travail sur le plat au polo en passant par le CSO, le TREC, la voltige ou l'équitation western, avec une recherche.
 - **Vos chevaux :** Nom et photo prise depuis la galerie du téléphone.
+- **Concours :** Date, lieu, discipline, niveau, épreuve, cheval, puis classement, partants et score après l'épreuve. Compte à rebours jusqu'au prochain concours et bilan dans les statistiques.
 - **Paliers :** Une célébration à 1, 5, 10, 25, 50, 100… séances.
 - **Illustrations :** Chaque famille de disciplines a son illustration dans la fiche de séance, et l'en-tête du calendrier suit les saisons.
 - **Statistiques Avancées :**

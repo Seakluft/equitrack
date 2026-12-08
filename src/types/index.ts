@@ -32,3 +32,18 @@ export interface Holiday {
   start_date: string;
   end_date: string;
 }
+
+/** A show the rider enters (CSO, dressage, endurance…). */
+export interface Competition {
+  id: string;
+  date: string; // ISO format (YYYY-MM-DD)
+  name: string; // place or show name, e.g. "Le Mans – Haras de la Vallée"
+  discipline: Discipline;
+  level?: string; // 'Poney' | 'Club' | 'Amateur' | 'Pro' | 'Autre'
+  className?: string; // the class entered, e.g. "Club 2 Grand Prix"
+  horseId?: string;
+  rank?: number; // placing, once the show is over
+  entries?: number; // number of starters
+  score?: string; // free result: "0 pt", "68,5 %", "Sans faute"…
+  notes?: string;
+}

@@ -473,7 +473,7 @@
   top: 6px;
   bottom: 6px;
   height: auto;
-  width: calc((100% - 12px) / 3);
+  width: calc((100% - 12px) / 4);
   border-radius: 16px;
   background: var(--leather-grad);
   box-shadow: var(--shadow-leather);
@@ -545,4 +545,132 @@
   box-shadow: var(--shadow-leather);
   outline: 1px dashed var(--stitch-on-dark);
   outline-offset: -4px;
+}
+
+/* ───────────── Competitions ───────────── */
+
+.content > .btn-block:first-child {
+  margin-top: 4px;
+}
+
+/* Placing, like a results board: big serif rank, starters in small */
+.rank {
+  flex: none;
+  min-width: 52px;
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+.rank strong {
+  font-family: var(--display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.rank small {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+/* Podium: a rosette-coloured medallion */
+.rank-1,
+.rank-2,
+.rank-3 {
+  min-width: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  box-shadow: var(--shadow-leather);
+  outline: 1px dashed rgba(255, 255, 255, 0.45);
+  outline-offset: -4px;
+}
+
+.rank-1 {
+  background: linear-gradient(160deg, #d9b368, #b08d57);
+}
+
+.rank-2 {
+  background: linear-gradient(160deg, #c9c6bd, #9d9a91);
+}
+
+.rank-3 {
+  background: linear-gradient(160deg, #c98b55, #a0602f);
+}
+
+.rank-1 strong,
+.rank-2 strong,
+.rank-3 strong,
+.rank-1 small,
+.rank-2 small,
+.rank-3 small {
+  color: #fffaf0;
+}
+
+/* Competition rows: the date tile shows the month above the day */
+.comp-row .lesson-date {
+  background: var(--paper);
+}
+
+.comp-row.is-podium .lesson-date {
+  background: var(--leather-grad);
+  border-color: var(--leather-dark);
+  color: #fbf1e3;
+  outline: 1px dashed var(--stitch-on-dark);
+  outline-offset: -4px;
+}
+
+.comp-row.is-podium .lesson-date small {
+  color: rgba(251, 241, 227, 0.75);
+}
+
+.field-sub {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.field-error {
+  margin: 8px 2px 0;
+  font-size: 0.82rem;
+  color: var(--clay);
+}
+
+select.input {
+  appearance: none;
+  padding-right: 34px;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 18px) 52%, calc(100% - 13px) 52%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+
+.result-block {
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--brass-soft);
+  border: 1px solid #e6d6b4;
+}
+
+/* Four tabs: tighter labels */
+.nav button {
+  font-size: 0.64rem;
+}
+
+/* Three-figure ledger (competitions summary) */
+.stat-grid.three {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.stat-grid.three .stat:nth-child(n) {
+  border-top: none;
+  border-left: 1px solid var(--line);
+}
+
+.stat-grid.three .stat:first-child {
+  border-left: none;
 }

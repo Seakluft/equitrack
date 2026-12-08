@@ -6,6 +6,7 @@ import { seasonBounds, seasonLabel } from '../utils/dateUtils';
 import HorseAvatar from './HorseAvatar';
 import GroupThumb from './GroupThumb';
 import { useCountUp } from '../utils/useCountUp';
+import { rankLabel } from '../utils/competitions';
 
 interface Props {
   seasonYear: number;
@@ -16,7 +17,7 @@ const fmt = (n: number, digits = 0) =>
   n.toLocaleString('fr-FR', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 
 const StatsView: React.FC<Props> = ({ seasonYear, dates }) => {
-  const { lessons, horses, settings } = useApp();
+  const { lessons, horses, settings, competitions } = useApp();
   const [scope, setScope] = useState<'season' | 'all'>('season');
   const [horseFilter, setHorseFilter] = useState('');
 
@@ -70,6 +71,22 @@ const StatsView: React.FC<Props> = ({ seasonYear, dates }) => {
   const calories = useCountUp(stats.calories, 1100);
   const cost = useCountUp(stats.costPerLesson ?? 0);
   const attendance = useCountUp((stats.attendance ?? 0) * 100);
+
+  // Shows already run, in the same scope (season or all time) and for the selected horse.
+  const { start: seasonStart, end: seasonEnd } = seasonBounds(seasonYear);
+  const todayStr = format(startOfDay(new Date()), 'yyyy-MM-dd');
+  const ran = competitions.filter(
+    (c) =>
+      c.date < todayStr &&
+      (scope === 'all' || (c.date >= seasonStart && c.date <= seasonEnd)) &&
+      (!horseFilter || c.horseId === horseFilter),
+  );
+  const ranks = ran.map((c) => c.rank).filter((r): r is number => !!r && r > 0);
+  const shows = {
+    count: ran.length,
+    podiums: ranks.filter((r) => r <= 3).length,
+    best: ranks.length ? Math.min(...ranks) : null,
+  };
 
   const maxHorse = stats.byHorse[0]?.[1] ?? 1;
   const maxDiscipline = stats.byDiscipline[0]?.[1] ?? 1;
@@ -135,6 +152,26 @@ const StatsView: React.FC<Props> = ({ seasonYear, dates }) => {
           </div>
         </div>
       </div>
+
+      {shows.count > 0 && (
+        <div className="section">
+          <div className="section-label">Concours</div>
+          <div className="stat-grid three">
+            <div className="stat rise">
+              <div className="stat-value">{shows.count}</div>
+              <div className="stat-label">concours courus</div>
+            </div>
+            <div className="stat rise">
+              <div className="stat-value">{shows.podiums}</div>
+              <div className="stat-label">podium{shows.podiums > 1 ? 's' : ''}</div>
+            </div>
+            <div className="stat rise">
+              <div className="stat-value">{shows.best ? rankLabel(shows.best) : '—'}</div>
+              <div className="stat-label">meilleure place</div>
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="section">
         <div className="section-label">Par cheval</div>

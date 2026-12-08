@@ -8,6 +8,8 @@ import headerCalendarWinter from './header-calendar-winter.webp';
 import headerCalendarSpring from './header-calendar-spring.webp';
 import headerCalendarAutumn from './header-calendar-autumn.webp';
 import celebration from './celebration.webp';
+import headerCompetitions from './header-competitions.webp';
+import emptyCompetitions from './empty-competitions.webp';
 import disciplineBases from './discipline-bases.webp';
 import disciplineSport from './discipline-sport.webp';
 import disciplineNature from './discipline-nature.webp';
@@ -28,6 +30,8 @@ export const ART = {
   'header-calendar-spring': headerCalendarSpring,
   'header-calendar-autumn': headerCalendarAutumn,
   celebration,
+  'header-competitions': headerCompetitions,
+  'empty-competitions': emptyCompetitions,
   'discipline-bases': disciplineBases,
   'discipline-sport': disciplineSport,
   'discipline-nature': disciplineNature,

@@ -1,22 +1,24 @@
 import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
-import type { Horse, Lesson, Settings, Holiday } from '../types';
+import type { Horse, Lesson, Settings, Holiday, Competition } from '../types';
 import { DEFAULT_HORSES, DEFAULT_SETTINGS } from '../constants';
 import { DEFAULT_DISCIPLINE } from '../disciplines';
 import holidaysByZone from '../data/holidays.json';
 
 export interface BackupData {
   app: 'equitrack';
-  version: 1;
+  version: 1 | 2;
   exportedAt: string;
   horses: Horse[];
   lessons: Lesson[];
   settings: Settings;
+  competitions?: Competition[]; // since version 2
 }
 
 export interface Snapshot {
   horses: Horse[];
   lessons: Lesson[];
   settings: Settings;
+  competitions: Competition[];
 }
 
 interface AppContextType {
@@ -24,6 +26,9 @@ interface AppContextType {
   lessons: Lesson[];
   settings: Settings;
   holidays: Holiday[];
+  competitions: Competition[];
+  saveCompetition: (competition: Competition) => void;
+  removeCompetition: (id: string) => void;
   addLesson: (lesson: Lesson) => void;
   updateLesson: (lesson: Lesson) => void;
   updateSettings: (settings: Settings) => void;
@@ -72,6 +77,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [horses, setHorses] = useState<Horse[]>(() => offlineHorses(load('equitrack_horses', DEFAULT_HORSES)));
   const [lessons, setLessons] = useState<Lesson[]>(() => load('equitrack_lessons', []));
   const [settings, setSettings] = useState<Settings>(() => cleanSettings(load('equitrack_settings', DEFAULT_SETTINGS)));
+  const [competitions, setCompetitions] = useState<Competition[]>(() => load('equitrack_competitions', []));
+
+  useEffect(() => {
+    localStorage.setItem('equitrack_competitions', JSON.stringify(competitions));
+  }, [competitions]);
 
   useEffect(() => {
     localStorage.setItem('equitrack_horses', JSON.stringify(horses));
@@ -123,20 +133,26 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     };
   };
 
-  const snapshot = (): Snapshot => ({ horses, lessons, settings });
+  const saveCompetition = (c: Competition) =>
+    setCompetitions((prev) => [...prev.filter((x) => x.id !== c.id), c].sort((a, b) => a.date.localeCompare(b.date)));
+  const removeCompetition = (id: string) => setCompetitions((prev) => prev.filter((c) => c.id !== id));
+
+  const snapshot = (): Snapshot => ({ horses, lessons, settings, competitions });
   const restore = (s: Snapshot) => {
     setHorses(s.horses);
     setLessons(s.lessons);
     setSettings(s.settings);
+    setCompetitions(s.competitions);
   };
 
   const exportData = (): BackupData => ({
     app: 'equitrack',
-    version: 1,
+    version: 2,
     exportedAt: new Date().toISOString(),
     horses,
     lessons,
     settings,
+    competitions,
   });
 
   const importData = (data: unknown) => {
@@ -147,6 +163,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setHorses(offlineHorses(d.horses));
     setLessons(d.lessons);
     setSettings(cleanSettings(d.settings));
+    // Backups made before version 2 have no competitions: keep an empty list.
+    setCompetitions(Array.isArray(d.competitions) ? d.competitions : []);
   };
 
   return (
@@ -156,6 +174,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         lessons,
         settings,
         holidays,
+        competitions,
+        saveCompetition,
+        removeCompetition,
         addLesson,
         updateLesson,
         updateSettings,

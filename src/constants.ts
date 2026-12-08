@@ -27,3 +27,6 @@ export const WEEKDAYS: { value: number; short: string; long: string }[] = [
 export const ZONES = ['Zone A', 'Zone B', 'Zone C'];
 
 export const DURATIONS = [30, 45, 60, 90, 120];
+
+/** Competition levels offered in the competition sheet (FFE wording). */
+export const LEVELS = ['Poney', 'Club', 'Amateur', 'Pro'];
