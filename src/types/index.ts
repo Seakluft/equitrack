@@ -8,6 +8,9 @@ export interface Horse {
   coat?: string; // robe, e.g. "Bai"
   temperament?: string; // caractère
   tips?: string; // what works well with this horse
+  sex?: string; // 'Mâle' | 'Jument' | 'Hongre'
+  pedigree?: string; // "Par X et Y", from the IFCE register
+  ifceUrl?: string; // public IFCE record, when the horse was found in the register
 }
 
 /** A discipline id from src/disciplines.ts. */

@@ -8,6 +8,7 @@ import { autoBackupAvailable, readAutoBackupState, runAutoBackup, saveBackup } f
 import ScheduleFields from './ScheduleFields';
 import HorseAvatar from './HorseAvatar';
 import HorseSheet from './HorseSheet';
+import AboutSheet from './AboutSheet';
 
 const NumberField: React.FC<{ label: string; suffix: string; value: number; onChange: (n: number) => void }> = ({
   label,
@@ -35,6 +36,7 @@ const SettingsView: React.FC = () => {
   const { settings, updateSettings, horses, exportData, importData, snapshot, restore } = useApp();
   const notify = useToast();
   const [editing, setEditing] = useState<Horse | 'new' | null>(null);
+  const [about, setAbout] = useState(false);
   const importInput = useRef<HTMLInputElement>(null);
 
   const [auto, setAuto] = useState(readAutoBackupState);
@@ -199,6 +201,10 @@ const SettingsView: React.FC = () => {
       <p className="hint" style={{ textAlign: 'center', marginTop: 28 }}>
         EquiTrack · fonctionne sans connexion
       </p>
+      <button className="about-link" onClick={() => setAbout(true)}>
+        À propos et crédits
+      </button>
+      {about && <AboutSheet onClose={() => setAbout(false)} />}
 
       {editing && (
         <HorseSheet horse={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} />

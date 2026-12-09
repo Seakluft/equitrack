@@ -1224,3 +1224,188 @@ select.input {
 .mv-day-title h3::first-letter {
   text-transform: uppercase;
 }
+
+/* ───────────── IFCE register lookup ───────────── */
+
+.lookup-open {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 14px;
+  border: 1px solid #e6cfb2;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #fbf3e6, var(--leather-soft));
+  color: var(--leather);
+  text-align: left;
+}
+
+.lookup-open span {
+  flex: 1;
+}
+
+.lookup-open strong {
+  display: block;
+  font-size: 0.92rem;
+}
+
+.lookup-open small {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-2);
+  font-size: 0.78rem;
+}
+
+.lookup {
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--brass-soft);
+  border: 1px solid #e6d6b4;
+  animation: fade-up 0.35s var(--ease);
+}
+
+.lookup-list {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: #fffdf8;
+}
+
+.lookup-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+  border: none;
+  border-top: 1px solid var(--line);
+  background: transparent;
+  text-align: left;
+  color: var(--ink);
+  animation: fade-up 0.3s var(--ease) both;
+}
+
+.lookup-item:first-child {
+  border-top: none;
+}
+
+.lookup-item:active {
+  background: var(--leather-soft);
+}
+
+.lookup-item span:first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.lookup-item strong {
+  display: block;
+  font-weight: 600;
+}
+
+.lookup-item small {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.lookup-item svg,
+.lookup-wait {
+  flex: none;
+  color: var(--leather);
+}
+
+.lookup-error {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--clay);
+}
+
+.lookup-source {
+  margin: 12px 2px 0;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.pedigree {
+  margin: 12px 2px 0;
+  font-family: var(--display);
+  font-style: italic;
+  color: var(--ink-2);
+}
+
+/* ───────────── About & credits ───────────── */
+
+.about-link {
+  display: block;
+  margin: 2px auto 0;
+  padding: 6px 10px;
+  border: none;
+  background: none;
+  color: var(--muted);
+  font-size: 0.7rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  opacity: 0.8;
+}
+
+.about-intro {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--brass-soft);
+  border: 1px solid #e6d6b4;
+  color: var(--leather);
+}
+
+.about-intro p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 0.9rem;
+}
+
+.credit {
+  padding: 12px 2px;
+  border-bottom: 1px solid var(--line);
+}
+
+.credit:last-child {
+  border-bottom: none;
+}
+
+.credit strong {
+  display: block;
+  font-family: var(--display);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.credit p {
+  margin: 4px 0 0;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.credit a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  color: var(--leather);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.about-intro svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.about-intro + .sheet-section {
+  margin-top: 24px;
+}

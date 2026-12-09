@@ -10,6 +10,7 @@ import { imageToIcon } from '../utils/backup';
 import { haptic } from '../utils/haptics';
 import Sheet from './Sheet';
 import HorseAvatar from './HorseAvatar';
+import HorseLookup from './HorseLookup';
 
 /** Common coats, offered as quick picks (free text is still possible). */
 const COATS = ['Bai', 'Alezan', 'Gris', 'Noir', 'Pie', 'Palomino', 'Isabelle', 'Rouan'];
@@ -58,7 +59,7 @@ const HorseSheet: React.FC<{ horse?: Horse; onClose: () => void }> = ({ horse, o
   const shows = horse ? competitions.filter((c) => c.horseId === horse.id) : [];
   const podiums = shows.filter((c) => c.rank && c.rank <= 3).length;
   const notes = (horse ? lessons.filter((l) => l.horseId === horse.id && l.notes?.trim()) : []).sort((a, b) =>
-    b.date.localeCompare(a.date),
+    b.date.localeCompare(a.date)
   );
   const age = draft.birthYear ? new Date().getFullYear() - draft.birthYear : null;
 
@@ -70,9 +71,11 @@ const HorseSheet: React.FC<{ horse?: Horse; onClose: () => void }> = ({ horse, o
             <div style={{ flex: 1 }}>
               <div className="eyebrow">{horse ? 'Fiche cheval' : 'Nouveau cheval'}</div>
               <h2 style={{ textTransform: 'none' }}>{draft.name.trim() || 'Votre cheval'}</h2>
-              {(age !== null || draft.breed || draft.coat) && (
+              {(age !== null || draft.breed || draft.coat || draft.sex) && (
                 <p>
-                  {[draft.breed, draft.coat, age !== null && age >= 0 ? `${age} ans` : null].filter(Boolean).join(' · ')}
+                  {[draft.sex, draft.breed, draft.coat, age !== null && age >= 0 ? `${age} ans` : null]
+                    .filter(Boolean)
+                    .join(' · ')}
                 </p>
               )}
             </div>
@@ -122,6 +125,16 @@ const HorseSheet: React.FC<{ horse?: Horse; onClose: () => void }> = ({ horse, o
             )}
 
             <div className="sheet-section">
+              <HorseLookup
+                onPick={(fields) => {
+                  set(fields);
+                  haptic('success');
+                  notify('Fiche remplie depuis le fichier IFCE');
+                }}
+              />
+            </div>
+
+            <div className="sheet-section">
               <label>
                 <span className="field-label">Nom</span>
                 <input
@@ -165,7 +178,7 @@ const HorseSheet: React.FC<{ horse?: Horse; onClose: () => void }> = ({ horse, o
                 Robe
               </span>
               <div className="chips">
-                {COATS.map((c) => (
+                {(draft.coat && !COATS.includes(draft.coat) ? [...COATS, draft.coat] : COATS).map((c) => (
                   <button
                     key={c}
                     className={`chip ${draft.coat === c ? 'on' : ''}`}
@@ -175,6 +188,26 @@ const HorseSheet: React.FC<{ horse?: Horse; onClose: () => void }> = ({ horse, o
                   </button>
                 ))}
               </div>
+              <span className="field-sub" style={{ marginTop: 12 }}>
+                Sexe
+              </span>
+              <div className="strip">
+                {['Jument', 'Hongre', 'Mâle'].map((x) => (
+                  <button
+                    key={x}
+                    className={draft.sex === x ? 'on' : ''}
+                    onClick={() => set({ sex: draft.sex === x ? undefined : x })}
+                  >
+                    {x}
+                  </button>
+                ))}
+              </div>
+              {draft.pedigree && <p className="pedigree">{draft.pedigree}</p>}
+              {draft.ifceUrl && (
+                <a className="btn-link" href={draft.ifceUrl} target="_blank" rel="noreferrer">
+                  Voir sa fiche sur infochevaux.ifce.fr
+                </a>
+              )}
               <label style={{ display: 'block', marginTop: 12 }}>
                 <span className="field-sub">Caractère</span>
                 <input

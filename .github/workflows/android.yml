@@ -31,6 +31,8 @@ jobs:
         run: echo "ANDROID_HOME=$ANDROID_HOME" && ls "$ANDROID_HOME/platforms"
 
       - name: Build web app
+        env:
+          VITE_BUILD: ${{ github.run_number }}
         run: |
           npm ci
           npm run build
