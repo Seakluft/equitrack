@@ -19,6 +19,7 @@ EquiTrack est une application de suivi des cours d'équitation.
 - **Fiche cheval :** Âge, race, robe, sexe, caractère (facultatifs), statistiques avec ce cheval et carnet des notes de séance. Recherche facultative dans le fichier des équidés IFCE – SIRE (via [API Équidés](https://api-equides.org), nécessite une connexion) pour remplir la fiche automatiquement.
 - **Rewind :** « Ma saison en selle », un récap façon stories (cheval le plus monté, discipline la plus pratiquée, série record, podiums) avec une carte à partager.
 - **Sauvegarde automatique :** Une copie par semaine dans Documents/EquiTrack (Android), conservée même après désinstallation.
+- **Documents :** Licence FFE, certificat médical, assurance, livret du cheval… en photo ou PDF, gardés sur le téléphone (et dans les sauvegardes), ouverts avec la visionneuse du téléphone, avec alerte 30 jours avant la fin de validité.
 - **Paliers :** Une célébration à 1, 5, 10, 25, 50, 100… séances.
 - **Illustrations :** Chaque famille de disciplines a son illustration dans la fiche de séance, et l'en-tête du calendrier suit les saisons.
 - **Statistiques Avancées :**

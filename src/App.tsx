@@ -56,7 +56,7 @@ const daysLabel = (days: number[]) => {
 };
 
 const AppContent: React.FC = () => {
-  const { settings, holidays, competitions, exportData } = useApp();
+  const { settings, holidays, competitions, exportFull } = useApp();
   const [tab, setTab] = useState<Tab>('calendar');
   const [seasonYear, setSeasonYear] = useState(currentSeasonYear);
   // Direction of the last move, so views and the season label slide the right way.
@@ -84,7 +84,7 @@ const AppContent: React.FC = () => {
   // Weekly copy in Documents/EquiTrack, a few seconds after launch (Android only).
   useEffect(() => {
     if (!settings.configured || !settings.autoBackup) return;
-    const t = setTimeout(() => void autoBackupIfDue(exportData()), 4000);
+    const t = setTimeout(async () => void autoBackupIfDue(await exportFull()), 4000);
     return () => clearTimeout(t);
     // Once per launch: later changes wait for next week's backup.
     // eslint-disable-next-line react-hooks/exhaustive-deps

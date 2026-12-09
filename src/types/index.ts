@@ -64,3 +64,16 @@ export interface Competition {
   falls?: number; // number of falls during the show
   notes?: string;
 }
+
+/** A file kept in the "Documents" space (its bytes are in IndexedDB, see utils/docStore). */
+export interface AppDocument {
+  id: string;
+  type: string; // 'Licence FFE' | 'Certificat médical' | 'Assurance' | 'Livret du cheval' | 'Diplôme / Galop' | 'Autre'
+  title: string;
+  fileName: string;
+  mime: string;
+  size: number; // bytes
+  addedAt: string; // ISO date
+  expires?: string; // YYYY-MM-DD, when the document has a validity date
+  horseId?: string; // for a horse's papers
+}

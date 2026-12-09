@@ -9,6 +9,7 @@ import ScheduleFields from './ScheduleFields';
 import HorseAvatar from './HorseAvatar';
 import HorseSheet from './HorseSheet';
 import AboutSheet from './AboutSheet';
+import DocumentsSection from './DocumentsSection';
 
 const NumberField: React.FC<{ label: string; suffix: string; value: number; onChange: (n: number) => void }> = ({
   label,
@@ -33,7 +34,7 @@ const NumberField: React.FC<{ label: string; suffix: string; value: number; onCh
 );
 
 const SettingsView: React.FC = () => {
-  const { settings, updateSettings, horses, exportData, importData, snapshot, restore } = useApp();
+  const { settings, updateSettings, horses, exportFull, importData, snapshot, restore } = useApp();
   const notify = useToast();
   const [editing, setEditing] = useState<Horse | 'new' | null>(null);
   const [about, setAbout] = useState(false);
@@ -53,7 +54,7 @@ const SettingsView: React.FC = () => {
 
   const backupNow = async () => {
     setSaving(true);
-    const state = await runAutoBackup(exportData());
+    const state = await runAutoBackup(await exportFull());
     setAuto(state);
     setSaving(false);
     notify(state.error ? `Échec de la sauvegarde : ${state.error}` : 'Copie enregistrée dans Documents/EquiTrack');
@@ -61,7 +62,7 @@ const SettingsView: React.FC = () => {
 
   const handleExport = async () => {
     try {
-      await saveBackup(exportData());
+      await saveBackup(await exportFull());
       notify('Sauvegarde créée');
     } catch (e) {
       notify(`Échec de la sauvegarde : ${(e as Error).message}`);
@@ -73,7 +74,7 @@ const SettingsView: React.FC = () => {
     try {
       const data = JSON.parse(await file.text());
       const before = snapshot();
-      importData(data);
+      await importData(data);
       haptic('success');
       notify('Sauvegarde restaurée', () => restore(before));
     } catch (e) {
@@ -124,6 +125,8 @@ const SettingsView: React.FC = () => {
           </div>
         </div>
       </div>
+
+      <DocumentsSection />
 
       <div className="section">
         <div className="section-label">Saison & cavalier</div>

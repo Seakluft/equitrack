@@ -1,17 +1,19 @@
 import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
-import type { Horse, Lesson, Settings, Holiday, Competition } from '../types';
+import type { Horse, Lesson, Settings, Holiday, Competition, AppDocument } from '../types';
+import { blobToDataUrl, dataUrlToBlob, deleteFile, getFile, listFileIds, putFile } from '../utils/docStore';
 import { DEFAULT_HORSES, DEFAULT_SETTINGS } from '../constants';
 import { DEFAULT_DISCIPLINE } from '../disciplines';
 import holidaysByZone from '../data/holidays.json';
 
 export interface BackupData {
   app: 'equitrack';
-  version: 1 | 2;
+  version: 1 | 2 | 3;
   exportedAt: string;
   horses: Horse[];
   lessons: Lesson[];
   settings: Settings;
   competitions?: Competition[]; // since version 2
+  documents?: (AppDocument & { data?: string })[]; // since version 3, files as data URLs
 }
 
 export interface Snapshot {
@@ -19,6 +21,7 @@ export interface Snapshot {
   lessons: Lesson[];
   settings: Settings;
   competitions: Competition[];
+  documents: AppDocument[];
 }
 
 interface AppContextType {
@@ -29,6 +32,11 @@ interface AppContextType {
   competitions: Competition[];
   saveCompetition: (competition: Competition) => void;
   removeCompetition: (id: string) => void;
+  documents: AppDocument[];
+  saveDocument: (doc: AppDocument, file?: Blob) => Promise<void>;
+  removeDocument: (id: string) => void;
+  /** Backup including the documents' files (async: the files are read from IndexedDB). */
+  exportFull: () => Promise<BackupData>;
   addLesson: (lesson: Lesson) => void;
   updateLesson: (lesson: Lesson) => void;
   updateSettings: (settings: Settings) => void;
@@ -43,7 +51,7 @@ interface AppContextType {
   snapshot: () => Snapshot;
   restore: (snapshot: Snapshot) => void;
   exportData: () => BackupData;
-  importData: (data: unknown) => void;
+  importData: (data: unknown) => Promise<void>;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -79,6 +87,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [lessons, setLessons] = useState<Lesson[]>(() => load('equitrack_lessons', []));
   const [settings, setSettings] = useState<Settings>(() => cleanSettings(load('equitrack_settings', DEFAULT_SETTINGS)));
   const [competitions, setCompetitions] = useState<Competition[]>(() => load('equitrack_competitions', []));
+  const [documents, setDocuments] = useState<AppDocument[]>(() => load('equitrack_documents', []));
+
+  useEffect(() => {
+    localStorage.setItem('equitrack_documents', JSON.stringify(documents));
+  }, [documents]);
+
+  // Files whose document was deleted (and not restored with "Annuler") are cleaned at launch.
+  useEffect(() => {
+    const keep = new Set(load<AppDocument[]>('equitrack_documents', []).map((d) => d.id));
+    listFileIds()
+      .then((ids) => ids.forEach((id) => !keep.has(String(id)) && deleteFile(String(id))))
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     localStorage.setItem('equitrack_competitions', JSON.stringify(competitions));
@@ -138,17 +159,25 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setCompetitions((prev) => [...prev.filter((x) => x.id !== c.id), c].sort((a, b) => a.date.localeCompare(b.date)));
   const removeCompetition = (id: string) => setCompetitions((prev) => prev.filter((c) => c.id !== id));
 
-  const snapshot = (): Snapshot => ({ horses, lessons, settings, competitions });
+  const saveDocument = async (doc: AppDocument, file?: Blob) => {
+    if (file) await putFile(doc.id, file);
+    setDocuments((prev) => [...prev.filter((d) => d.id !== doc.id), doc]);
+  };
+  // The file stays in IndexedDB until the next launch, so "Annuler" can bring the document back.
+  const removeDocument = (id: string) => setDocuments((prev) => prev.filter((d) => d.id !== id));
+
+  const snapshot = (): Snapshot => ({ horses, lessons, settings, competitions, documents });
   const restore = (s: Snapshot) => {
     setHorses(s.horses);
     setLessons(s.lessons);
     setSettings(s.settings);
     setCompetitions(s.competitions);
+    setDocuments(s.documents);
   };
 
   const exportData = (): BackupData => ({
     app: 'equitrack',
-    version: 2,
+    version: 3,
     exportedAt: new Date().toISOString(),
     horses,
     lessons,
@@ -156,7 +185,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     competitions,
   });
 
-  const importData = (data: unknown) => {
+  const importData = async (data: unknown) => {
     const d = data as Partial<BackupData>;
     if (!d || d.app !== 'equitrack' || !Array.isArray(d.horses) || !Array.isArray(d.lessons) || !d.settings) {
       throw new Error("Ce fichier n'est pas une sauvegarde EquiTrack.");
@@ -166,7 +195,27 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setSettings(cleanSettings(d.settings));
     // Backups made before version 2 have no competitions: keep an empty list.
     setCompetitions(Array.isArray(d.competitions) ? d.competitions : []);
+    // Documents (version 3): put the files back in IndexedDB, keep only the descriptions in the data.
+    const docs = Array.isArray(d.documents) ? d.documents : [];
+    for (const doc of docs) if (doc.data) await putFile(doc.id, await dataUrlToBlob(doc.data));
+    setDocuments(
+      docs.map((doc) => {
+        const meta = { ...doc };
+        delete meta.data;
+        return meta;
+      }),
+    );
   };
+
+  const exportFull = async (): Promise<BackupData> => ({
+    ...exportData(),
+    documents: await Promise.all(
+      documents.map(async (doc) => {
+        const file = await getFile(doc.id).catch(() => undefined);
+        return file ? { ...doc, data: await blobToDataUrl(file) } : doc;
+      }),
+    ),
+  });
 
   return (
     <AppContext.Provider
@@ -178,6 +227,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         competitions,
         saveCompetition,
         removeCompetition,
+        documents,
+        saveDocument,
+        removeDocument,
+        exportFull,
         addLesson,
         updateLesson,
         updateSettings,
